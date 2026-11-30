@@ -1768,8 +1768,9 @@ html.pg-mode:not(.pg-pret) body::after{content:"";position:fixed;left:50%;top:45
 <div class="modale-fond" id="modale" hidden><div class="modale-boite" role="dialog" aria-modal="true"><button class="fermer-f" id="modale-x" aria-label="Fermer">✕</button><div id="modale-c"></div></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"><\/script>');}</script>
+<script src="/supabase.js"></script>
+<script>if(!window.supabase){document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"><\/script>');}</script>
+<script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"><\/script>');}</script>
 <script>
 /* ===== Connexion à Supabase (intégrée) ===== */
 window.PAGEO_SITE=true;
@@ -1865,8 +1866,19 @@ const Pageo = {
 
   // ---------------- Pages ----------------
   async mesPages() {
-    const p = await Pageo.monProfil(); if (!p) return [];
-    return (await sb.from("pages").select("*").eq("proprietaire", p.id).order("publie_le", { ascending: false })).data || [];
+    const u = await moi(); if (!u) return [];
+    /* Sans la colonne « html » (lourde) : elle est chargée à part, en arrière-plan (voir htmlDesPages) */
+    return (await sb.from("pages").select("id,proprietaire,titre,type,slug,mode,contenu,redirection,statut,publie_le,maj_le,supprime_le").eq("proprietaire", u.id).order("publie_le", { ascending: false })).data || [];
+  },
+  /* Le code HTML des pages en code HTML, chargé après l'ouverture du compte */
+  async htmlDesPages() {
+    const u = await moi(); if (!u) return [];
+    return (await sb.from("pages").select("id,html").eq("proprietaire", u.id).eq("mode", "html")).data || [];
+  },
+  async htmlDePage(id) {
+    const { data, error } = await sb.from("pages").select("html").eq("id", id).single();
+    if (error) throw error;
+    return (data && data.html) || "";
   },
   async creerPage(champs) {
     const p = await Pageo.monProfil();
@@ -1886,8 +1898,8 @@ const Pageo = {
 
   // ---------------- Commandes et inscrits ----------------
   async contacts() {
-    const p = await Pageo.monProfil(); if (!p) return [];
-    return (await sb.from("contacts").select("*, pages(titre)").eq("proprietaire", p.id).order("cree_le", { ascending: false })).data || [];
+    const u = await moi(); if (!u) return [];
+    return (await sb.from("contacts").select("*, pages(titre)").eq("proprietaire", u.id).order("cree_le", { ascending: false })).data || [];
   },
   async changerStatut(id, statut) { return sb.from("contacts").update({ statut }).eq("id", id); },
   async marquerLu(id) { return sb.from("contacts").update({ lu: true }).eq("id", id); },
@@ -1898,8 +1910,8 @@ const Pageo = {
   // ---------------- Affiliation ----------------
   async mesFilleuls() { return (await sb.from("mes_filleuls").select("*")).data || []; },
   async mesCommissions() {
-    const p = await Pageo.monProfil(); if (!p) return [];
-    return (await sb.from("paiements").select("montant, commission, paye_le").eq("parrain_id", p.id)).data || [];
+    const u = await moi(); if (!u) return [];
+    return (await sb.from("paiements").select("montant, commission, paye_le").eq("parrain_id", u.id)).data || [];
   },
   async lienPaiementPourMoi() { const { data } = await sb.rpc("lien_paiement_pour_moi"); return data || ""; },
 
@@ -2888,6 +2900,8 @@ if(REEL){
 /* ---------- Chargement de toutes les données du compte ---------- */
 async function chargerTout(){
   var P=window.Pageo;
+  /* La demande des modèles part tout de suite, en même temps que les autres (avant : à la toute fin, une fois le reste chargé) */
+  var pModeles=P.sb.from("modeles").select("*").order("ordre").then(function(r){ return r; },function(){ return {data:[]}; });
   var p=await P.monProfil(); if(!p) return false;
   USER.id=p.id; USER.prenom=p.prenom; USER.nom=p.nom; USER.email=p.email; USER.pays=p.pays||"BF"; USER.tel=p.telephone||""; USER.recep=p.receptionniste||"";
   USER.photo=p.photo_url||""; USER.code=p.code; USER.chariow=p.lien_chariow||""; USER.admin=p.role==="proprietaire"; USER.plan=p.plan;
@@ -2919,7 +2933,7 @@ async function chargerTout(){
   viderEt(FILLEULS,fs.map(function(f){ var der=f.derniere_activite?new Date(f.derniere_activite+"T12:00:00"):null; return {id:f.id,nom:(f.prenom+" "+f.nom).trim(),pays:f.pays||"BF",plan:f.plan==="premium"?"Premium":"Gratuit",actif:!!der&&(Date.now()-der)<14*86400000,der:der?ilYa(der):"jamais",pages:f.pages||0,tel:pays(f.pays||"BF")[1]+" "+(f.telephone||"")}; }));
   USER.commissions=await P.mesCommissions();
   /* modèles créés par l'administrateur */
-  try{ var ms=await P.sb.from("modeles").select("*").order("ordre"); (ms.data||[]).forEach(function(m){ if(!MODELES.some(function(x){ return x.id===m.id; })) MODELES.push({id:m.id,nom:m.nom,type:m.type,desc:m.descr||"",visible:m.visible,theme:{},blocs:[],contenu:m.contenu}); }); }catch(e){}
+  try{ var ms=await pModeles; (ms.data||[]).forEach(function(m){ if(!MODELES.some(function(x){ return x.id===m.id; })) MODELES.push({id:m.id,nom:m.nom,type:m.type,desc:m.descr||"",visible:m.visible,theme:{},blocs:[],contenu:m.contenu}); }); }catch(e){}
   return true;
 }
 async function demarrerReel(){
@@ -6119,6 +6133,51 @@ setInterval(vitrineTel,600); window.addEventListener("resize",vitrineTel); windo
 /* Clavier ouvert : le téléphone fait défiler pour montrer la case. On ramène tout à sa place (aperçu en haut, réglages dessous). */
 document.addEventListener("focusin",function(e){ if(!document.body.classList.contains("ed-tel")) return; var f=e.target.closest&&e.target.closest("#feuille-reg,#feuille-ajout"); if(!f) return;
   setTimeout(function(){ if(window.scrollY) window.scrollTo(0,0); var r=e.target.getBoundingClientRect(), fr=f.getBoundingClientRect(); if(r.bottom>fr.bottom-8||r.top<fr.top) f.scrollTop+=r.top-fr.top-20; },250); });
+
+/* =====================================================================
+   VERSION 52 — Ouverture du compte plus rapide (connexion lente)
+   - Le code HTML des pages n'est plus téléchargé avant l'ouverture du tableau de bord :
+     il arrive juste après, en arrière-plan (une seule demande pour toutes les pages en code HTML).
+   - Si on ouvre une page en code HTML pour la modifier avant que son code soit arrivé,
+     on attend son code (jamais d'éditeur vide : ton code ne peut pas être écrasé).
+   - Les réglages ne sont demandés qu'une fois pendant l'ouverture.
+   - (Les demandes de profil en double et la demande des modèles sont réglées dans connexion.js et chargerTout.)
+   ===================================================================== */
+var _htmlEnCours=null;
+function chargerHtmlPages(){
+  if(!REEL||!window.Pageo||typeof window.Pageo.htmlDesPages!=="function") return;
+  if(_htmlEnCours) return _htmlEnCours;
+  _htmlEnCours=window.Pageo.htmlDesPages().then(function(rows){
+    var maj=false;
+    (rows||[]).forEach(function(r){
+      for(var i=0;i<PAGES.length;i++){ if(PAGES[i].id===r.id&&PAGES[i].html===undefined){ PAGES[i].html=r.html||""; maj=true; } }
+    });
+    /* Les miniatures et les vidéos des pages en code HTML se lisent dans leur code : on rafraîchit la galerie si elle est affichée */
+    var gal=$("galerie-pages"); if(maj&&gal&&gal.innerHTML.length>0&&typeof galeriePages==="function"){ try{ galeriePages(); }catch(e){} }
+  }).catch(function(){ /* pas grave : le code sera demandé au moment d'ouvrir la page */ }).then(function(){ _htmlEnCours=null; });
+  return _htmlEnCours;
+}
+var _ctV52=chargerTout;
+chargerTout=async function(){
+  /* Les réglages sont demandés une seule fois pendant l'ouverture du compte (avant : une 2e demande, l'une après l'autre, pour le code secret) */
+  var P=window.Pageo, ok, rgOrig=REEL&&P&&P.reglages, rgPromesse=null;
+  if(typeof rgOrig==="function") P.reglages=function(){ if(!rgPromesse){ rgPromesse=rgOrig.apply(P,arguments); rgPromesse.catch(function(){}); } return rgPromesse; };
+  try{ ok=await _ctV52.apply(this,arguments); }
+  finally{ if(typeof rgOrig==="function") P.reglages=rgOrig; }
+  if(ok) chargerHtmlPages();
+  return ok;
+};
+/* Ouvrir une page en code HTML : on s'assure d'avoir son code avant d'ouvrir l'éditeur */
+var _modifV52=modifierPage;
+modifierPage=function(p){
+  if(p&&p.mode==="html"&&p.html===undefined&&REEL&&window.Pageo&&typeof window.Pageo.htmlDePage==="function"){
+    var moi=this, args=arguments;
+    toast("Ouverture de ta page…");
+    window.Pageo.htmlDePage(p.id).then(function(h){ p.html=h; _modifV52.apply(moi,args); }).catch(function(err){ toast(msgErreur(err)); });
+    return;
+  }
+  return _modifV52.apply(this,arguments);
+};
 
 /* ================= Démarrage ================= */
 if(typeof PUBLIC!=="undefined"&&PUBLIC&&REEL){ afficherPagePublique(); }
