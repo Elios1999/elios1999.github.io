@@ -2917,9 +2917,8 @@ async function chargerTout(){
   REGLAGES.prix=+r.prix_premium||5000; REGLAGES.commission=+r.commission||30; FILTRE_ACTIF=r.filtre_mots!=="non";
   REGLAGES.badgeTexte=r.badge_texte||""; REGLAGES.signalement=r.signalement||"gratuit"; REGLAGES.groupe=r.lien_groupe||""; REGLAGES.groupeTexte=r.texte_groupe||""; REGLAGES._charge=true; LIMITE_GRATUIT=+r.limite_gratuit||3; LIMITE_CONTACTS=+r.limite_contacts_gratuit||100; REGLAGES.suppGratuit=r.suppression_gratuit!=="non";
   USER.parrainChariow=resultats[1]||"";
-  /* pages + statistiques sur 1 an */
+  /* Pages essentielles : on prépare le tableau de bord sans attendre le gros historique des statistiques. */
   var pages=resultats[2]||[], ids=pages.map(function(x){ return x.id; });
-  var st=ids.length?await P.stats(ids,iso(JOURS[0]),iso(JOURS[NJ-1])):[];
   var liste=pages.map(function(x){
     var o={id:x.id,titre:x.titre,type:x.type,slug:x.slug,mode:x.mode,contenu:x.contenu,html:x.html,redirection:x.redirection,brouillon:x.statut==="brouillon",pause:x.statut==="pause",suspendue:x.statut==="suspendue",supprimee:x.statut==="supprimee",supprimeLe:x.supprime_le?new Date(x.supprime_le):null,jour:indexJour(x.publie_le)+1,publie:new Date(x.publie_le),couleur:"",s:{}};
     CLES.forEach(function(k){ o.s[k]=new Array(NJ).fill(0); });
@@ -2927,11 +2926,19 @@ async function chargerTout(){
     return o;
   });
   var parId={}; liste.forEach(function(o){ parId[o.id]=o; });
-  st.forEach(function(l){ var o=parId[l.page_id]; if(!o) return; var i=indexJour(l.jour+"T12:00:00");
-    CLES.forEach(function(k){ o.s[k][i]+=(l[k==="clic"?"clics":k]||0); });
-    Object.keys(l.pays||{}).forEach(function(c){ o.pays[c]=(o.pays[c]||0)+l.pays[c]; });
-    Object.keys(l.sources||{}).forEach(function(c){ o.sources[c]=(o.sources[c]||0)+l.sources[c]; }); });
   viderEt(PAGES,liste);
+  /* Chargement différé : le tableau de bord peut s'ouvrir avant l'historique annuel. */
+  if(ids.length){
+    P.stats(ids,iso(JOURS[0]),iso(JOURS[NJ-1])).then(function(st){
+      var parIdStats={}; PAGES.forEach(function(o){ parIdStats[o.id]=o; });
+      (st||[]).forEach(function(l){ var o=parIdStats[l.page_id]; if(!o) return; var i=indexJour(l.jour+"T12:00:00");
+        CLES.forEach(function(k){ o.s[k][i]+=(l[k==="clic"?"clics":k]||0); });
+        Object.keys(l.pays||{}).forEach(function(c){ o.pays[c]=(o.pays[c]||0)+l.pays[c]; });
+        Object.keys(l.sources||{}).forEach(function(c){ o.sources[c]=(o.sources[c]||0)+l.sources[c]; });
+      });
+      if(location.hash==="#tableau"&&typeof tableau==="function") tableau();
+    }).catch(function(e){ console.warn("Statistiques différées non chargées",e); });
+  }
   /* commandes et inscrits */
   var cs=resultats[3]||[];
   viderEt(CONTACTS,cs.filter(function(c){ return String(c.telephone||"").replace(/\D/g,"").length>=6||!!c.email; }).map(function(c){ return {id:c.id,nom:c.nom,pays:c.pays||"BF",tel:c.telephone,ville:c.ville||"",zone:c.zone||"",adresse:c.adresse||"",email:c.email||"",message:c.message||"",page:parId[c.page_id]||{titre:(c.pages&&c.pages.titre)||"Page"},type:c.type==="commande"?"Commande":"Inscrit",statut:c.type==="commande"?STATUT_DE[c.statut]||"Non confirmée":undefined,rejoint:c.statut==="rejoint",qte:c.quantite,produit:c.produit,montant:c.montant!=null?+c.montant:null,devise:c.devise||"FCFA",canal:c.canal||"formulaire",relanceLe:c.relance_le||null,relanceEtape:+(c.relance_etape||0),converti:!!c.converti,lu:c.lu,cree:c.cree_le,quand:ilYa(c.cree_le)}; }));
@@ -2939,8 +2946,8 @@ async function chargerTout(){
   var fs=resultats[4]||[];
   viderEt(FILLEULS,fs.map(function(f){ var der=f.derniere_activite?new Date(f.derniere_activite+"T12:00:00"):null; return {id:f.id,nom:(f.prenom+" "+f.nom).trim(),pays:f.pays||"BF",plan:f.plan==="premium"?"Premium":"Gratuit",actif:!!der&&(Date.now()-der)<14*86400000,der:der?ilYa(der):"jamais",pages:f.pages||0,tel:pays(f.pays||"BF")[1]+" "+(f.telephone||"")}; }));
   USER.commissions=resultats[5]||[];
-  /* modèles créés par l'administrateur */
-  try{ var ms=await pModeles; (ms.data||[]).forEach(function(m){ if(!MODELES.some(function(x){ return x.id===m.id; })) MODELES.push({id:m.id,nom:m.nom,type:m.type,desc:m.descr||"",visible:m.visible,theme:{},blocs:[],contenu:m.contenu}); }); }catch(e){}
+  /* Les modèles ne sont pas nécessaires à l'ouverture du tableau de bord : ils arrivent en arrière-plan. */
+  pModeles.then(function(ms){ (ms.data||[]).forEach(function(m){ if(!MODELES.some(function(x){ return x.id===m.id; })) MODELES.push({id:m.id,nom:m.nom,type:m.type,desc:m.descr||"",visible:m.visible,theme:{},blocs:[],contenu:m.contenu}); }); }).catch(function(){});
   return true;
 }
 async function demarrerReel(){
