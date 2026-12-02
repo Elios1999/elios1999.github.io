@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F4F3F9">
 <title>Pagéo — Tes pages. Tes clics. Tes clients sur WhatsApp.</title>
 <script>(function(){var s=location.pathname.split("/").filter(Boolean),q=new URLSearchParams(location.search).get("p");if((s.length===2&&!/[.]html?$/i.test(s[1]))||(q&&q.split("/").length===2))document.documentElement.className+=" pg-mode";})();</script>
@@ -27,16 +28,16 @@
   --ok-f:#E8F8EE;--ok-t:#15803D;--al-f:#FFF3E8;--al-t:#B45309;--er-f:#FDECF2;--er-t:#BE185D;
   --grad:linear-gradient(120deg,#4F2BD9 0%,#9B3FE0 50%,#FF7A1A 100%);
   --ombre:0 1px 2px rgba(21,17,46,.05),0 8px 24px rgba(21,17,46,.06);
-  color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+  color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
 }
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);color-scheme:only light;background:#F4F3F9}
 *,*::before,*::after{box-sizing:border-box}
-body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif,"Noto Color Emoji";background:var(--fond);color:var(--texte);font-weight:500;line-height:1.55;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
+body{color-scheme:only light;forced-color-adjust:none;margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif,"Noto Color Emoji";background:var(--fond);color:var(--texte);font-weight:500;line-height:1.55;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
 h1,h2,h3,h4{margin:0;line-height:1.15;font-weight:800;letter-spacing:-.02em}
 p{margin:0}
 a{color:var(--ind)}
 img{max-width:100%;display:block}
-button,input,select,textarea{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit;color-scheme:only light}
 .cache{display:none!important}
 :focus-visible{outline:3px solid var(--ciel);outline-offset:2px;border-radius:8px}
 .aide{font-size:13.5px;color:var(--doux)}
@@ -1769,7 +1770,7 @@ html.pg-mode:not(.pg-pret) body::after{content:"";position:fixed;left:50%;top:45
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="/supabase.js"></script>
-<script>if(!window.supabase){document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"><\/script>');}</script>
+<script>if(!window.supabase){document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"><\/script>');}</script>
 <script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"><\/script>');}</script>
 <script>
 /* ===== Connexion à Supabase (intégrée) ===== */
@@ -2906,13 +2907,19 @@ async function chargerTout(){
   USER.id=p.id; USER.prenom=p.prenom; USER.nom=p.nom; USER.email=p.email; USER.pays=p.pays||"BF"; USER.tel=p.telephone||""; USER.recep=p.receptionniste||"";
   USER.photo=p.photo_url||""; USER.code=p.code; USER.chariow=p.lien_chariow||""; USER.admin=p.role==="proprietaire"; USER.plan=p.plan;
   USER.expire=p.expire_le?new Date(p.expire_le).getTime():0; USER.badge=p.badge!==false; USER.creeLe=p.cree_le;
-  var r=await P.reglages();
+  /* Après lecture du profil, les requêtes indépendantes partent ensemble :
+     réglages, lien de paiement, pages, contacts, filleuls et commissions. */
+  var resultats=await Promise.all([
+    P.reglages(), P.lienPaiementPourMoi(), P.mesPages(), P.contacts(), P.mesFilleuls(), P.mesCommissions()
+  ]);
+  var r=resultats[0]||{};
   REGLAGES.paiement=r.lien_paiement||""; REGLAGES.affilie=r.lien_affiliation||""; REGLAGES.retrait=r.lien_retrait||""; REGLAGES.video=r.video_pub||""; REGLAGES.support=r.whatsapp_support||"";
   REGLAGES.prix=+r.prix_premium||5000; REGLAGES.commission=+r.commission||30; FILTRE_ACTIF=r.filtre_mots!=="non";
   REGLAGES.badgeTexte=r.badge_texte||""; REGLAGES.signalement=r.signalement||"gratuit"; REGLAGES.groupe=r.lien_groupe||""; REGLAGES.groupeTexte=r.texte_groupe||""; REGLAGES._charge=true; LIMITE_GRATUIT=+r.limite_gratuit||3; LIMITE_CONTACTS=+r.limite_contacts_gratuit||100; REGLAGES.suppGratuit=r.suppression_gratuit!=="non";
-  try{ USER.parrainChariow=await P.lienPaiementPourMoi(); }catch(e){}
+  USER.parrainChariow=resultats[1]||"";
   /* pages + statistiques sur 1 an */
-  var pages=await P.mesPages(), ids=pages.map(function(x){ return x.id; }), st=ids.length?await P.stats(ids,iso(JOURS[0]),iso(JOURS[NJ-1])):[];
+  var pages=resultats[2]||[], ids=pages.map(function(x){ return x.id; });
+  var st=ids.length?await P.stats(ids,iso(JOURS[0]),iso(JOURS[NJ-1])):[];
   var liste=pages.map(function(x){
     var o={id:x.id,titre:x.titre,type:x.type,slug:x.slug,mode:x.mode,contenu:x.contenu,html:x.html,redirection:x.redirection,brouillon:x.statut==="brouillon",pause:x.statut==="pause",suspendue:x.statut==="suspendue",supprimee:x.statut==="supprimee",supprimeLe:x.supprime_le?new Date(x.supprime_le):null,jour:indexJour(x.publie_le)+1,publie:new Date(x.publie_le),couleur:"",s:{}};
     CLES.forEach(function(k){ o.s[k]=new Array(NJ).fill(0); });
@@ -2926,12 +2933,12 @@ async function chargerTout(){
     Object.keys(l.sources||{}).forEach(function(c){ o.sources[c]=(o.sources[c]||0)+l.sources[c]; }); });
   viderEt(PAGES,liste);
   /* commandes et inscrits */
-  var cs=await P.contacts();
+  var cs=resultats[3]||[];
   viderEt(CONTACTS,cs.filter(function(c){ return String(c.telephone||"").replace(/\D/g,"").length>=6||!!c.email; }).map(function(c){ return {id:c.id,nom:c.nom,pays:c.pays||"BF",tel:c.telephone,ville:c.ville||"",zone:c.zone||"",adresse:c.adresse||"",email:c.email||"",message:c.message||"",page:parId[c.page_id]||{titre:(c.pages&&c.pages.titre)||"Page"},type:c.type==="commande"?"Commande":"Inscrit",statut:c.type==="commande"?STATUT_DE[c.statut]||"Non confirmée":undefined,rejoint:c.statut==="rejoint",qte:c.quantite,produit:c.produit,montant:c.montant!=null?+c.montant:null,devise:c.devise||"FCFA",canal:c.canal||"formulaire",relanceLe:c.relance_le||null,relanceEtape:+(c.relance_etape||0),converti:!!c.converti,lu:c.lu,cree:c.cree_le,quand:ilYa(c.cree_le)}; }));
   /* filleuls */
-  var fs=await P.mesFilleuls();
+  var fs=resultats[4]||[];
   viderEt(FILLEULS,fs.map(function(f){ var der=f.derniere_activite?new Date(f.derniere_activite+"T12:00:00"):null; return {id:f.id,nom:(f.prenom+" "+f.nom).trim(),pays:f.pays||"BF",plan:f.plan==="premium"?"Premium":"Gratuit",actif:!!der&&(Date.now()-der)<14*86400000,der:der?ilYa(der):"jamais",pages:f.pages||0,tel:pays(f.pays||"BF")[1]+" "+(f.telephone||"")}; }));
-  USER.commissions=await P.mesCommissions();
+  USER.commissions=resultats[5]||[];
   /* modèles créés par l'administrateur */
   try{ var ms=await pModeles; (ms.data||[]).forEach(function(m){ if(!MODELES.some(function(x){ return x.id===m.id; })) MODELES.push({id:m.id,nom:m.nom,type:m.type,desc:m.descr||"",visible:m.visible,theme:{},blocs:[],contenu:m.contenu}); }); }catch(e){}
   return true;
@@ -3238,7 +3245,16 @@ async function afficherPagePublique(){
   brancherFormulaires(pg,function(f){ var el=f.closest("[data-b]"); return el?parId[el.dataset.b]:null; });
   pg.addEventListener("click",function(e){
     var w=e.target.closest("[data-wa]"); if(w){ e.preventDefault(); var b=parId[w.closest("[data-b]").dataset.b]; if(unJour("pageo-wa-"+page.id)){ P.compter(page.id,"wa"); contactClic(page.id,"whatsapp",b.c.message||("Bonjour, je viens de ta page « "+page.titre+" »")); } var lienWa="https://wa.me/"+String(b.c.numero).replace(/\D/g,"")+"?text="+encodeURIComponent(b.c.message||""); setTimeout(function(){ location.href=lienWa; },180); return; }
-    var vd=e.target.closest(".vid"); if(vd){ var bb=parId[vd.closest("[data-b]").dataset.b], id=ytId(bb.c.lien); if(id){ P.compter(page.id,"vues"); vd.innerHTML='<iframe src="https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0&playsinline=1" allow="autoplay;encrypted-media;fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>'; } else if(/tiktok\.com/.test(bb.c.lien||"")){ P.compter(page.id,"vues"); window.open(bb.c.lien,"_blank"); } return; }
+    var vd=e.target.closest(".vid"); if(vd){
+      var blocParent=vd.closest("[data-b]"), bb=blocParent&&parId[blocParent.dataset.b];
+      var temUrl=vd.getAttribute("data-tem-video"), source=temUrl||(bb&&bb.c&&bb.c.lien)||"";
+      var info=typeof pageoVideoEmbed==="function"?pageoVideoEmbed(source):null;
+      if(info&&info.type==="iframe"){
+        P.compter(page.id,"vues"); vd.innerHTML='<iframe src="'+esc(info.src)+'" title="Vidéo témoignage" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>';
+      } else if(info&&info.type==="external"){ P.compter(page.id,"vues"); window.open(info.src,"_blank","noopener,noreferrer"); }
+      else if(bb&&/tiktok\.com/.test(source)){ P.compter(page.id,"vues"); window.open(source,"_blank","noopener,noreferrer"); }
+      return;
+    }
     var av=e.target.closest("[data-avis]"); if(av){ e.preventDefault(); var k="pageo-avis-"+page.id; if(localStorage.getItem(k)){ var zz=av.parentNode; if(zz&&!zz.querySelector(".deja-avis")) zz.insertAdjacentHTML("afterend",'<p class="deja-avis" style="text-align:center;color:#64748B;font-size:13px;margin:8px 0 0">Tu as déjà donné ton avis 👍</p>'); return; } localStorage.setItem(k,"1"); P.compter(page.id,av.dataset.avis==="1"?"likes":"dislikes"); av.style.borderColor="#22C55E"; av.textContent=av.dataset.avis==="1"?"👍 Merci !":"👎 Merci pour ton avis"; return; }
     var rj=e.target.closest("[data-rejoindre]"); if(rj){ P.compter(page.id,"rejoint"); }
   });
@@ -3321,13 +3337,26 @@ RENDUS.video=function(b,T){ var c=b.c, id=ytId(c.lien), f=c.format||"16/9";
     (c.appel?'<p style="margin:10px 0 0;text-align:center;font-weight:700">'+esc(c.appel)+'</p>':'')+
     (c.avis==="oui"?'<div class="vid-avis"><button type="button" class="bt an-pouce" data-avis="1">👍 J’aime</button><button type="button" class="bt" data-avis="0">👎 Je n’aime pas</button></div>':''); };
 
+/* Lecteurs vidéo pris en charge pour les témoignages. Les plateformes qui bloquent
+   l'intégration restent accessibles par ouverture du lien d'origine. */
+function pageoVideoEmbed(url){
+  var u=String(url||"").trim(), m;
+  if(!u) return null;
+  if((m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/i))) return {src:"https://www.youtube-nocookie.com/embed/"+m[1]+"?autoplay=1&rel=0&playsinline=1",type:"iframe"};
+  if((m=u.match(/vimeo\.com\/(?:video\/)?(\d+)/i))) return {src:"https://player.vimeo.com/video/"+m[1]+"?autoplay=1",type:"iframe"};
+  if((m=u.match(/dailymotion\.com\/(?:video\/|embed\/video\/)([A-Za-z0-9]+)/i)) || (m=u.match(/dai\.ly\/([A-Za-z0-9]+)/i))) return {src:"https://www.dailymotion.com/embed/video/"+m[1]+"?autoplay=1",type:"iframe"};
+  if(/^https?:\/\/.+\.(mp4|webm|ogg)(?:[?#].*)?$/i.test(u)) return {src:u,type:"video"};
+  if(/^https?:\/\//i.test(u)) return {src:u,type:"external"};
+  return null;
+}
+
 /* ---------- 4. Témoignages : texte avec photo + réponse du vendeur, vidéo, audio ---------- */
 DEFS.temoignages={nom:"Témoignages",ic:"💬",ch:[["titre","Titre (facultatif)","texte"],["proNom","Ton nom (pour tes réponses)","texte"],["proPhoto","Ta photo ou ton logo (pour tes réponses)","image"],["items","Témoignages","temoins"]],
   c:{titre:"Ils l’ont essayé",proNom:"Elios Santé",proPhoto:"",items:[{type:"texte",nom:"Awa, Ouagadougou",photo:"",texte:"Je me sens plus légère le matin, merci pour l’astuce !",reponse:"Merci Awa, continue comme ça 🙏",media:""},{type:"texte",nom:"Issa, Bobo-Dioulasso",photo:"",texte:"Livraison rapide et bon suivi.",reponse:"",media:""}]},s:{}};
 RENDUS.temoignages=function(b,T){ var c=b.c;
   return T(c.titre)+'<div class="tems">'+(c.items||[]).map(function(x){
     var tete='<div class="tem-t">'+avatarRond(x.photo,x.nom,38)+'<b>'+esc(x.nom||"Client")+'</b></div>', corps="";
-    if(x.type==="video"){ var id=ytId(x.media); corps=id?'<div class="vid" data-video style="aspect-ratio:9/16;max-width:260px;border-radius:14px;margin:6px 0"><img src="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85"><i style="position:relative">▶</i></div>':(x.media?'<video src="'+esc(x.media)+'" controls playsinline style="width:100%;max-width:300px;border-radius:14px;margin:6px 0"></video>':'<div class="tem-vide">🎥 Ajoute le lien ou le fichier de la vidéo</div>'); }
+    if(x.type==="video"){ var id=ytId(x.media), info=pageoVideoEmbed(x.media); corps=id?'<div class="vid" data-video data-tem-video="'+esc(x.media)+'" style="aspect-ratio:9/16;max-width:260px;border-radius:14px;margin:6px 0"><img src="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85"><i style="position:relative">▶</i></div>':(info&&info.type==="video"?'<video src="'+esc(info.src)+'" controls playsinline style="width:100%;max-width:300px;border-radius:14px;margin:6px 0"></video>':(info?'<div class="vid" data-video data-tem-video="'+esc(x.media)+'" style="aspect-ratio:16/9;max-width:300px;border-radius:14px;margin:6px 0"><i style="position:relative">▶</i><small style="position:absolute;bottom:8px;left:8px;color:#fff">Lire le témoignage</small></div>':'<div class="tem-vide">🎥 Ajoute un lien vidéo valide ou importe un fichier</div>')); }
     else if(x.type==="audio"){ corps=x.media?'<audio src="'+esc(x.media)+'" controls style="width:100%;margin:6px 0"></audio>':'<div class="tem-vide">🎙️ Ajoute le fichier audio (note vocale)</div>'; }
     corps+=(x.texte?'<p class="tem-txt">'+txtRiche(x.texte)+'</p>':'');
     var rep=x.reponse?'<div class="tem-rep">'+avatarRond(c.proPhoto,c.proNom,28)+'<div><b>'+esc(c.proNom||"Le vendeur")+'</b> <span class="tem-badge">a répondu</span><p>'+txtRiche(x.reponse)+'</p></div></div>':'';
@@ -3367,7 +3396,7 @@ DEFS.texte.ch=[["texte","Texte (**gras**, *italique*)","zone"]];
 var _chV9=ch;
 ch=function(id,lab,type,val,b){
   if(type&&type.indexOf("choix:")===0){ var o=type.slice(6).split("|").map(function(x){ return x.split("="); }); return '<div class="champ"><label for="'+id+'">'+lab+'</label><select id="'+id+'" data-c>'+o.map(function(x){ return '<option value="'+esc(x[0])+'"'+(x[0]===val?" selected":"")+'>'+esc(x[1])+'</option>'; }).join("")+'</select></div>'; }
-  if(type==="temoins") return '<div class="champ large"><label>'+lab+'</label><div class="tem-ed">'+(val||[]).map(function(x,i){ return '<div class="tem-ed-l"><div class="tem-ed-h"><select data-tm="'+i+'" data-k="type"><option value="texte"'+(x.type==="texte"?" selected":"")+'>💬 Message</option><option value="video"'+(x.type==="video"?" selected":"")+'>🎥 Vidéo</option><option value="audio"'+(x.type==="audio"?" selected":"")+'>🎙️ Audio</option></select><label class="rond" title="Photo de la personne">'+(x.photo?'<img src="'+x.photo+'" alt="">':"👤")+'<input type="file" accept="image/*" data-tm-photo="'+i+'" hidden></label><button type="button" data-tm-sup="'+i+'" aria-label="Retirer">✕</button></div><input type="text" data-tm="'+i+'" data-k="nom" value="'+esc(x.nom)+'" placeholder="Nom, ville">'+(x.type!=="texte"?'<div style="display:flex;gap:6px"><input type="text" data-tm="'+i+'" data-k="media" value="'+esc(String(x.media||"").indexOf("data:")===0?"(fichier importé)":x.media||"")+'" placeholder="'+(x.type==="video"?"Lien YouTube ou fichier":"Fichier audio")+'" style="flex:1"><label class="btn btn-sec btn-pe" style="cursor:pointer">📁<input type="file" accept="'+(x.type==="video"?"video/*":"audio/*")+'" data-tm-media="'+i+'" hidden></label></div>':'')+'<textarea data-tm="'+i+'" data-k="texte" placeholder="Ce que la personne a dit" style="min-height:56px">'+esc(x.texte)+'</textarea><input type="text" data-tm="'+i+'" data-k="reponse" value="'+esc(x.reponse)+'" placeholder="Ta réponse (facultatif)"></div>'; }).join("")+'</div><button type="button" class="btn btn-sec btn-pe" data-tm-ajout>+ Ajouter un témoignage</button></div>';
+  if(type==="temoins") return '<div class="champ large"><label>'+lab+'</label><div class="tem-ed">'+(val||[]).map(function(x,i){ return '<div class="tem-ed-l"><div class="tem-ed-h"><select data-tm="'+i+'" data-k="type"><option value="texte"'+(x.type==="texte"?" selected":"")+'>💬 Message</option><option value="video"'+(x.type==="video"?" selected":"")+'>🎥 Vidéo</option><option value="audio"'+(x.type==="audio"?" selected":"")+'>🎙️ Audio</option></select><label class="rond" title="Photo de la personne">'+(x.photo?'<img src="'+x.photo+'" alt="">':"👤")+'<input type="file" accept="image/*" data-tm-photo="'+i+'" hidden></label><button type="button" data-tm-sup="'+i+'" aria-label="Retirer">✕</button></div><input type="text" data-tm="'+i+'" data-k="nom" value="'+esc(x.nom)+'" placeholder="Nom, ville">'+(x.type!=="texte"?'<div style="display:flex;gap:6px"><input type="text" data-tm="'+i+'" data-k="media" value="'+esc(String(x.media||"").indexOf("data:")===0?"(fichier importé)":x.media||"")+'" placeholder="'+(x.type==="video"?"Lien YouTube, Vimeo, Dailymotion ou fichier":"Fichier audio")+'" style="flex:1"><label class="btn btn-sec btn-pe" style="cursor:pointer">📁<input type="file" accept="'+(x.type==="video"?"video/*":"audio/*")+'" data-tm-media="'+i+'" hidden></label></div>':'')+'<textarea data-tm="'+i+'" data-k="texte" placeholder="Ce que la personne a dit" style="min-height:56px">'+esc(x.texte)+'</textarea><input type="text" data-tm="'+i+'" data-k="reponse" value="'+esc(x.reponse)+'" placeholder="Ta réponse (facultatif)"></div>'; }).join("")+'</div><button type="button" class="btn btn-sec btn-pe" data-tm-ajout>+ Ajouter un témoignage</button></div>';
   return _chV9(id,lab,type,val,b);
 };
 document.addEventListener("input",function(e){ var t=e.target; if(!t.matches||!t.matches("[data-tm]")) return; var b=bloc(ED.sel); if(!b) return; var x=b.c.items[+t.dataset.tm]; if(t.dataset.k==="media"&&t.value==="(fichier importé)") return; x[t.dataset.k]=t.value; rendreApercu(); });
