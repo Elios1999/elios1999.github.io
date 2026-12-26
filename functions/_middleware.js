@@ -124,6 +124,12 @@ function aiguillage(url, seg, hote) {
   return parChemin && !parLien || fichier ? null : url.protocol + "//" + hote.replace(/^[^.]+\./, "") + "/";
 }
 
+/* Écrit dans la page : charge l'application après le dessin. Si Internet coupe, la page reste affichée et on réessaie. */
+const chargerSuite = `function(l){var n=0,i=0,cdn="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js";
+function suite(){if(i>=l.length)return;var s=document.createElement("script"),u=l[i];s.src=n%2&&u==="/supabase.js"?cdn:n?u+"?r="+n:u;s.onload=function(){n=0;i++;suite()};
+s.onerror=function(){s.remove();n++;if(n===3&&!window.PAGEO_LEGER){document.documentElement.className="";document.body.innerHTML='<p style="font:600 17px system-ui;text-align:center;padding:90px 22px">Internet est faible, la page n’est pas complète.<br><br><button onclick="location.reload()" style="font:inherit;padding:13px 22px">Réessayer</button></p>';return}setTimeout(suite,Math.min(1500*n,10000))};document.body.appendChild(s)}
+if(window.PAGEO_LEGER)requestAnimationFrame(function(){setTimeout(suite,0)});else suite();setTimeout(function(){if(!i&&!n&&!document.querySelector('script[src="'+l[0]+'"]'))suite()},1500)}`;
+
 export async function onRequest(ctx) {
   const { request, next, env } = ctx;
   const url = new URL(request.url);
@@ -132,7 +138,7 @@ export async function onRequest(ctx) {
   if (ailleurs) return new Response(null, { status: 302, headers: { location: ailleurs, "cache-control": "no-store" } });
 
   // Style et programme : leur nom change à chaque version, le téléphone peut donc les garder
-  if (request.method === "GET" && seg.length === 1 && (/^(app|style)-[0-9a-f]{10}\.(js|css)$/.test(seg[0]) || seg[0] === "supabase.js")) {
+  if (request.method === "GET" && seg.length === 1 && (/^(app|style|leger)-[0-9a-f]{10}\.(js|css)$/.test(seg[0]) || seg[0] === "supabase.js")) {
     const rep = await next(); if (!rep.ok || (rep.headers.get("content-type") || "").includes("text/html")) return new Response("", { status: 404, headers: { "cache-control": "no-store" } });
     const f = new Response(rep.body, rep); f.headers.set("cache-control", seg[0] === "supabase.js" ? "public, max-age=604800" : "public, max-age=31536000, immutable"); return f;
   }
@@ -207,13 +213,18 @@ export async function onRequest(ctx) {
     status: 200,
     headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=60" },
   });
-  return new HTMLRewriter()
+  const visuelle = donnees && complete.type !== "boutique" && !complete.bloquee, suite = [];
+  const page_ = new HTMLRewriter()
     .on("title", { element(e) { e.setInnerContent(titre); } })
     .on('meta[name="description"]', { element(e) { e.remove(); } })
     /* on retire la fiche de partage générale de Pagéo : la page garde SA miniature */
     .on('meta[property^="og:"]', { element(e) { e.remove(); } })
     .on('meta[name^="twitter:"]', { element(e) { e.remove(); } })
     .on('link[rel*="icon"]', { element(e) { e.remove(); } })   /* sinon WhatsApp prend l'icône de Pagéo */
-    .on("head", { element(e) { e.append(meta + donnees, { html: true }); } })
-    .transform(reponse);
+    .on("head", { element(e) { e.append(meta + donnees, { html: true }); } });
+  /* Page visuelle : le petit programme la dessine d'abord, seul sur la connexion ; l'application complète est demandée juste après */
+  if (visuelle) page_
+    .on("script[data-app]", { element(e) { const s = e.getAttribute("src"); if (s) suite.push(s); e.remove(); } })
+    .on("body", { element(e) { e.onEndTag((fin) => { fin.before(`<script>(${chargerSuite})(${JSON.stringify(suite)})</script>`, { html: true }); }); } });
+  return page_.transform(reponse);
 }
