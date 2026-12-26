@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="light"><title>Boutique</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>:root{
+  --ind:#4F2BD9;--ind2:#6D4AFF;--nuit:#15112E;--ciel:#38BDF8;--ciel2:#0EA5E9;--ora:#FF7A1A;--rose:#FF4F8B;--vert:#16A34A;--wa:#22C55E;
+  --fond:#F4F3F9;--blanc:#FFFFFF;--s2:#F1EFF8;--texte:#15112E;--doux:#5B5878;--ligne:#E5E2F0;
+  --ok-f:#E8F8EE;--ok-t:#15803D;--al-f:#FFF3E8;--al-t:#B45309;--er-f:#FDECF2;--er-t:#BE185D;
+  --grad:linear-gradient(120deg,#4F2BD9 0%,#9B3FE0 50%,#FF7A1A 100%);
+  --ombre:0 1px 2px rgba(21,17,46,.05),0 8px 24px rgba(21,17,46,.06);
+  color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);color-scheme:only light;background:#F4F3F9}
+*,*::before,*::after{box-sizing:border-box}
+body{color-scheme:only light;forced-color-adjust:none;margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif,"Noto Color Emoji";background:var(--fond);color:var(--texte);font-weight:500;line-height:1.55;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
+h1,h2,h3,h4{margin:0;line-height:1.15;font-weight:800;letter-spacing:-.02em}
+p{margin:0}
+a{color:var(--ind)}
+img{max-width:100%;display:block}
+button,input,select,textarea{font:inherit;color:inherit;color-scheme:only light}
+.cache{display:none!important}
+:focus-visible{outline:3px solid var(--ciel);outline-offset:2px;border-radius:8px}
+.aide{font-size:13.5px;color:var(--doux)}
+
+.pub-pied{text-align:center;font-size:12px;color:#8A86A6;padding:14px}
+.pub-pied a{color:#8A86A6}
+.pub-pied{font-size:11px!important;padding:8px 14px 16px!important;opacity:.75}
+.pub-pied a{color:inherit!important;text-decoration:none;border-bottom:1px dotted currentColor}
+.souci-fond{position:fixed;inset:0;z-index:99999;background:rgba(15,12,35,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px;font-family:system-ui,-apple-system,sans-serif}
+@media (min-width:640px){.souci-fond{align-items:center}}
+.souci-boite{position:relative;width:100%;max-width:420px;background:#fff;color:#15112E;border-radius:20px;padding:22px 18px 18px;box-shadow:0 20px 50px rgba(0,0,0,.3);text-align:center}
+.souci-x{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:0;background:#F1F0F7;font-size:15px;cursor:pointer}
+.souci-ic{font-size:38px}.souci-boite h2{margin:6px 0 6px;font-size:19px}.souci-p{margin:0 0 14px;color:#5B5876;font-size:14.5px;line-height:1.5}
+.souci-choix{display:grid;gap:8px;margin-bottom:10px}
+.souci-choix button{text-align:left;border:1.5px solid #E4E2EE;background:#fff;border-radius:12px;padding:11px 12px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;color:#15112E}
+.souci-choix button.on{border-color:#5B2BE0;background:#F5F3FF}
+#souci-txt{width:100%;box-sizing:border-box;border:1.5px solid #E4E2EE;border-radius:12px;padding:10px;font:inherit;font-size:14px;resize:vertical;margin-bottom:12px}
+.bq{min-height:100vh;background:#fff;color:#15112E;padding-bottom:20px}.bq.bq-plein{padding-bottom:96px}.bq [hidden]{display:none!important}
+.bq-tete{background:var(--bq);color:var(--bqt);padding:22px max(16px,calc(50vw - 520px));display:flex;gap:14px;align-items:center}.bq-tete>div:last-child{min-width:0}.bq-tete h1{font-size:23px;overflow-wrap:anywhere}.bq-tete p{margin-top:5px;font-size:14.5px;line-height:1.4}
+.bq-l{width:62px;height:62px;border-radius:16px;overflow:hidden;background:#fff;color:#15112E;display:grid;place-items:center;font-size:26px;font-weight:800;flex:none}.bq-l img{width:100%;height:100%;object-fit:cover}
+.bq-outils,.bq-grille{max-width:1040px;margin:0 auto;padding:14px 16px 0}
+.bq input,.bq select{width:100%;border:1.5px solid #D9D5E8;border-radius:12px;padding:12px;font-size:16px;background:#fff;min-width:0}.bq input:focus,.bq select:focus{outline:2px solid var(--bq);outline-offset:1px}
+.bq-cats{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px}.bq-cats button,.bq-opt button{border:1.5px solid #D9D5E8;background:#fff;border-radius:999px;padding:9px 15px;font-weight:700;font-size:14px;white-space:nowrap;cursor:pointer}.bq-cats button[aria-pressed=true],.bq-opt button[aria-pressed=true]{background:var(--bq);border-color:var(--bq);color:var(--bqt)}
+.bq-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:18px 12px}
+.bq-carte{border:0;background:none;padding:0;text-align:left;cursor:pointer;display:grid;gap:4px;align-content:start;min-width:0}.bq-ph{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:#F4F3F9;display:grid;place-items:center;margin-bottom:4px}.bq-ph img,.bq-mi img{width:100%;height:100%;object-fit:cover}.bq-sans{font-size:36px}.bq-ph em{position:absolute;left:8px;top:8px;background:#15112E;color:#fff;font-style:normal;font-weight:800;font-size:12px;border-radius:8px;padding:4px 8px}.bq-ph em.pr{background:#BE185D}.fini img,.fini .bq-sans{opacity:.45}
+.bq-n{font-weight:600;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.bq-prix{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.bq-prix s{color:#6B6785;font-size:13px}
+.bq-info{grid-column:1/-1;text-align:center;color:#5B5878;padding:34px 10px;line-height:1.6}.bq-bas{text-align:center;margin:30px 0 6px}.bq-bas button,.bq-lien{border:0;background:none;font-weight:700;padding:12px;cursor:pointer;color:#15112E;text-decoration:underline;text-underline-offset:3px}.bq-lien{display:block;margin:4px auto 0}
+.bq-barre{position:fixed;z-index:50;left:max(12px,calc(50vw - 300px));right:max(12px,calc(50vw - 300px));bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;border:0;border-radius:16px;padding:17px 18px;background:var(--bq);color:var(--bqt);font-weight:800;box-shadow:0 8px 26px rgba(21,17,46,.3);cursor:pointer}
+.bq-fond{position:fixed;inset:0;z-index:60;background:rgba(21,17,46,.55);display:flex;align-items:flex-end;justify-content:center}.bq-fen{position:relative;background:#fff;width:100%;max-width:520px;max-height:92vh;max-height:92dvh;overflow-y:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));outline:none}
+@media(min-width:700px){.bq-fond{align-items:center}.bq-fen{border-radius:22px}.bq-grille{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
+.bq-fen h2{font-size:21px;margin:0 44px 10px 0;overflow-wrap:anywhere}.bq-x{position:sticky;top:0;float:right;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:#F1EFF8;font-weight:800;cursor:pointer}
+.bq-gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;margin:0 0 14px;clear:both;padding-top:8px}.bq-gal img{width:100%;flex:none;aspect-ratio:1;object-fit:cover;border-radius:16px;scroll-snap-align:center}.bq-gal img:not(:only-child){width:90%}
+.bq-fen .bq-prix{font-size:19px}.bq-peu{color:#B45309;font-weight:700;margin-top:6px}.bq-desc{margin:12px 0;line-height:1.55;color:#3F3B5C;overflow-wrap:anywhere}.bq-opt{margin:14px 0}.bq-opt>div{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.bq-achat{display:flex;gap:10px;margin-top:14px}.bq-qte{display:flex;align-items:center;border:1.5px solid #D9D5E8;border-radius:14px;flex:none}.bq-qte button{width:44px;height:48px;border:0;background:none;font-size:20px;font-weight:700;cursor:pointer}.bq-qte button:disabled{opacity:.3}.bq-qte b{min-width:22px;text-align:center}.bq-qte.pt button{width:40px;height:40px;font-size:17px}
+.bq-bt{display:block;width:100%;border:0;border-radius:var(--bqr,14px);padding:15px 16px;background:var(--bqb,var(--bq));color:var(--bqbt,var(--bqt));font-weight:800;text-align:center;text-decoration:none;cursor:pointer}.bq-bt:disabled{opacity:.55}.bq-bt.wa{background:#15803D;color:#fff}
+.bq-err{color:#BE123C;font-weight:700}.bq-err:not(:empty){margin:8px 0 12px}
+.bq-lg{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #ECE9F4}.bq-mi{width:58px;height:58px;border-radius:12px;overflow:hidden;background:#F4F3F9;display:grid;place-items:center;flex:none}.bq-mi .bq-sans{font-size:22px}.bq-lg>div:nth-child(2){flex:1;min-width:0;display:grid;gap:2px}.bq-lg small{color:#5B5878}
+.bq-tot{display:flex;justify-content:space-between;gap:12px;padding:14px 0;font-size:17px}.bq-tot.l{padding:4px 0;font-size:15px;color:#3F3B5C}
+#bq-form,#bq-suivi{display:grid;gap:12px}#bq-form label,#bq-suivi label{display:grid;gap:6px;font-weight:700;font-size:14px}.bq-tel{display:flex;gap:8px;align-items:center}.bq-tel i{font-style:normal;background:#F1EFF8;border-radius:12px;padding:12px;white-space:nowrap}.bq-note{text-align:center;color:#5B5878;font-size:14px}
+.bq-ok{text-align:center;display:grid;gap:12px;padding:12px 0}.bq-ok>div{font-size:44px}.bq-ok h2{margin:0}.bq-ok p{line-height:1.55}
+#v-public.bq{background:var(--bqf,#fff)}.bq-fen h2+*,.bq-ok{clear:both}#bq-fiche .ed-art-ph,#bq-reg .ed-art-ph{margin-bottom:14px}
+.bq-montre .bqv-ap{display:block}.bq-montre #bq-zone,.bq-montre .ent,.bq-montre .bqv-voir{display:none}.bq-montre .bqv-ap-h button{display:inline-flex;margin-left:auto}.bq-montre .bqv-ap-h .aide{display:none}.bq-montre .bqv-tel{height:calc(100dvh - 220px);min-height:420px;border-width:6px;border-radius:26px;max-width:440px;margin:0 auto}
+.bq-ban{display:block;width:100%;height:clamp(130px,26vw,280px);object-fit:cover}
+.bq-infos{max-width:1008px;margin:34px auto 0;padding:18px 16px 0;border-top:1px solid #ECE9F4;display:grid;gap:8px;line-height:1.5}.bq-wa{display:block;text-align:center;border:1.5px solid #15803D;color:#15803D;border-radius:14px;padding:13px;font-weight:800;text-decoration:none;margin-top:10px}
+.bq-infos .bq-wa{justify-self:start;padding:12px 18px}
+.bq-aussi{margin:26px 0 10px;font-size:17px}.bq-rang{display:flex;gap:10px;overflow-x:auto}.bq-rang .bq-carte{width:128px;flex:none}
+.bq-bt.sec{background:#fff;color:#15112E;box-shadow:inset 0 0 0 1.5px #15112E}
+.bq-achat+.bq-bt{margin-top:10px}.bq-carte{color:inherit}
+.bq-ann{background:#15112E;color:#fff;text-align:center;font-weight:700;font-size:14px;padding:10px 14px;margin:0}
+.bq #bq-tri{width:auto;margin-top:10px;padding:9px 12px;font-size:14px}
+.bq-ph em.ve{background:#15112E;color:#fff}.bq-prix small{font-size:12.5px;color:#5B5878;font-weight:600}
+.bq-et{color:#B45309;letter-spacing:1px}.bq-et i{font-style:normal;color:#D9D5E8}.bq-nt{font-size:13px;color:#5B5878}
+.bq-plus{max-width:1008px;margin:0 auto;padding:0 16px}.bq-plus section{margin-top:34px}.bq-plus h2{font-size:20px;margin:0 0 12px}
+.bq-vid{position:relative;display:grid;place-items:center;width:100%;max-width:560px;aspect-ratio:16/9;border:0;padding:0;border-radius:16px;overflow:hidden;background:#15112E;cursor:pointer}
+video.bq-vid{aspect-ratio:auto;max-height:70vh}.bq-vid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85}.bq-vid iframe,.bq-vid video{width:100%;height:100%;border:0}
+.bq-vid>i{position:relative;width:62px;height:62px;border-radius:50%;background:#fff;color:#15112E;display:grid;place-items:center;font-style:normal;font-size:22px;padding-left:4px}
+.bq-tems{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;align-items:flex-start}.bq-tem{flex:none;width:min(280px,82vw);background:#fff;border:1px solid #ECE9F4;border-radius:16px;padding:12px;display:grid;gap:8px;line-height:1.5;overflow-wrap:anywhere}.bq-tem>img{width:100%;border-radius:12px}.bq-tem .bq-wa{font-size:14px}
+.bq-plus details,.bq-code{border-bottom:1px solid #ECE9F4;padding:12px 0}.bq-plus summary,.bq-code summary{font-weight:700;cursor:pointer}.bq-plus details p{margin:10px 0 0;line-height:1.55;color:#3F3B5C}
+.bq-res{display:flex;gap:16px;flex-wrap:wrap}.bq-res a{color:#15112E;font-weight:700}
+.bq-opt button:disabled{opacity:.4;text-decoration:line-through}.bq-fos>div{display:grid!important;gap:8px}.bq-fos button{display:flex;justify-content:space-between;gap:12px;border-radius:14px;padding:13px 15px;white-space:normal;text-align:left}
+.bq-peu.ok{color:#15803D}.bq-code .bq-tel{margin-top:10px}.bq-code .bq-bt{width:auto;padding:12px 16px}.bq-code p:empty{display:none}
+.bq-av{border-bottom:1px solid #ECE9F4;padding:10px 0;line-height:1.5}.bq-av small{color:#15803D;font-weight:700;margin-left:6px}.bq-av p{color:#3F3B5C;overflow-wrap:anywhere}
+.bq-noter{display:grid;gap:10px;border-top:1px solid #ECE9F4;padding:16px 0;margin-top:12px}.bq-et5 button{border:0;background:none;font-size:32px;line-height:1;color:#D9D5E8;cursor:pointer;padding:4px 6px}.bq-et5 button.on{color:#B45309}</style></head><body><script>
+(function(){
+'use strict';
+const SUPABASE_URL = "https://wurirnqjilzitkkwsfoo.supabase.co";
+const SUPABASE_CLE_PUBLIQUE = "sb_publishable_ceiKUtWwppGRxLCYKsrKKw_sVsdy3CA";
+var INDICATIFS="AF93,AL355,DZ213,AD376,AO244,AG1,AR54,AM374,AU61,AT43,AZ994,BS1,BH973,BD880,BB1,BY375,BE32,BZ501,BJ229,BT975,BO591,BA387,BW267,BR55,BN673,BG359,BF226,BI257,KH855,CM237,CA1,CV238,CF236,TD235,CL56,CN86,CO57,KM269,CG242,CD243,CR506,CI225,HR385,CU53,CY357,CZ420,DK45,DJ253,DM1,DO1,EC593,EG20,SV503,GQ240,ER291,EE372,SZ268,ET251,FJ679,FI358,FR33,GA241,GM220,GE995,DE49,GH233,GR30,GD1,GT502,GN224,GW245,GY592,HT509,HN504,HK852,HU36,IS354,IN91,ID62,IR98,IQ964,IE353,IL972,IT39,JM1,JP81,JO962,KZ7,KE254,KI686,KW965,KG996,LA856,LV371,LB961,LS266,LR231,LY218,LI423,LT370,LU352,MO853,MG261,MW265,MY60,MV960,ML223,MT356,MH692,MR222,MU230,MX52,FM691,MD373,MC377,MN976,ME382,MA212,MZ258,MM95,NA264,NR674,NP977,NL31,NZ64,NI505,NE227,NG234,KP850,MK389,NO47,OM968,PK92,PW680,PS970,PA507,PG675,PY595,PE51,PH63,PL48,PT351,PR1,QA974,RE262,RO40,RU7,RW250,KN1,LC1,VC1,WS685,SM378,ST239,SA966,SN221,RS381,SC248,SL232,SG65,SK421,SI386,SB677,SO252,ZA27,KR82,SS211,ES34,LK94,SD249,SR597,SE46,CH41,SY963,TW886,TJ992,TZ255,TH66,TL670,TG228,TO676,TT1,TN216,TR90,TM993,TV688,UG256,UA380,AE971,GB44,US1,UY598,UZ998,VU678,VA39,VE58,VN84,YE967,ZM260,ZW263,GP590,MQ596,GF594,YT262,NC687,PF689,XK383,CW599,AW297,BM1,KY1,GL299,GI350,FO298"
+;
+function $(id){ return document.getElementById(id); }
+function esc(t){ return (t==null?"":String(t)).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+function nb(n){ return Math.round(n||0).toLocaleString("fr-FR").replace(/\u202f|\u00a0/g," "); }
+var PAYS=(function(){
+  var noms; try{ noms=new Intl.DisplayNames(["fr"],{type:"region"}); }catch(e){ noms=null; }
+  var l=INDICATIFS.split(",").map(function(x){ var c=x.slice(0,2), d="+"+x.slice(2), n=c; try{ n=noms?noms.of(c):c; }catch(e){} if(c==="XK") n="Kosovo"; return [n,d,c]; });
+  var prio=["BF","CI","SN","ML","BJ","TG","CM","NE","GN","CD","GA","CG"];
+  var debut=prio.map(function(c){ return l.filter(function(p){ return p[2]===c; })[0]; }).filter(Boolean);
+  return debut.concat(l.filter(function(p){ return prio.indexOf(p[2])<0; }).sort(function(a,b){ return a[0].localeCompare(b[0],"fr"); }));
+})();
+function pays(c){ return PAYS.filter(function(p){ return p[2]===c; })[0]||PAYS[0]; }
+function drapeau(c){ if(!c||c.length!==2) return "🌍"; return String.fromCodePoint.apply(null,c.toUpperCase().split("").map(function(x){ return 127397+x.charCodeAt(0); })); }
+var TZ={"Africa/Ouagadougou":"BF","Africa/Abidjan":"CI","Africa/Dakar":"SN","Africa/Bamako":"ML","Africa/Porto-Novo":"BJ","Africa/Lome":"TG","Africa/Douala":"CM","Africa/Niamey":"NE","Africa/Conakry":"GN","Africa/Libreville":"GA","Africa/Kinshasa":"CD","Africa/Lubumbashi":"CD","Africa/Brazzaville":"CG","Africa/Casablanca":"MA","Africa/Algiers":"DZ","Africa/Tunis":"TN","Africa/Lagos":"NG","Africa/Accra":"GH","Africa/Nairobi":"KE","Africa/Kigali":"RW","Africa/Bujumbura":"BI","Africa/Ndjamena":"TD","Africa/Bangui":"CF","Africa/Nouakchott":"MR","Africa/Johannesburg":"ZA","Africa/Cairo":"EG","Indian/Antananarivo":"MG","Europe/Paris":"FR","Europe/Brussels":"BE","Europe/Zurich":"CH","Europe/Luxembourg":"LU","America/Montreal":"CA","America/Toronto":"CA","America/New_York":"US","Europe/London":"GB","Europe/Madrid":"ES","Europe/Rome":"IT","Europe/Berlin":"DE"};
+var PAYS_VISITEUR=(function(){ var tz=""; try{ tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""; }catch(e){} var c=TZ[tz]; if(!c){ var r=(navigator.language||"").split("-")[1]; c=r?r.toUpperCase():"BF"; } return pays(c); })();
+
+function optionsPays(sel){ return PAYS.map(function(p){ return '<option value="'+p[2]+'"'+(p[2]===sel?" selected":"")+'>'+drapeau(p[2])+" "+esc(p[0])+" ("+p[1]+")</option>"; }).join(""); }
+var REGLAGES={badgeTexte:"",signalement:"gratuit"};
+function prixAff(v,dev){ return nb(Math.round(+v||0))+" "+(dev||"FCFA"); }
+function lignes(t){ return String(t||"").split("\n").map(function(x){ return x.trim(); }).filter(Boolean); }
+function lignesOptions(t){ return lignes(t).map(function(l){ var p=l.split(":"); return p.length>1?[p[0].trim(),p.slice(1).join(":").split(",").map(function(x){ return x.trim(); }).filter(Boolean)]:null; }).filter(Boolean); }
+function avecDelai(promesse,ms){ return Promise.race([promesse,new Promise(function(_,non){ setTimeout(function(){ non(new Error("DELAI_DEPASSE")); },ms); })]); }
+function unJour(cle){ try{ var k="pg1-"+cle+"-"+new Date().toISOString().slice(0,10); if(localStorage.getItem(k)) return false; localStorage.setItem(k,"1"); }catch(e){} return true; }
+var BADGE_TEXTE="Tu es e-commerçant, formateur ou entrepreneur web ? Crée ta page comme celle-ci avec Pagéo.";
+
+function badgeVisible(bd){ return !(bd&&bd.masquer); }
+function badgePageo(bd,premium,code,force){
+  bd=bd||{}; if(!force&&!badgeVisible(bd,premium)) return "";
+  var lien=location.origin+"/?ref="+encodeURIComponent(String(code||"").toUpperCase()), t=(REGLAGES.badgeTexte||"").trim(), txt=t&&t.length<=60?t:"Crée ta page comme celle-ci avec Pagéo";
+  /* barre fine et discrète, qui s'accorde avec toutes les pages */
+  return '<style>.bdg-p{font-family:system-ui,-apple-system,sans-serif;display:flex;justify-content:center;margin:16px auto 8px;padding:0 10px}.bdg-p a{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:7px 8px 7px 14px;border-radius:999px;background:rgba(255,255,255,.92);border:1px solid rgba(21,17,46,.12);color:#15112E;box-shadow:0 4px 14px rgba(0,0,0,.12);text-decoration:none;font-size:12.5px;line-height:1.2;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}.bdg-p .bdg-t{opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bdg-p b{flex:none;background:linear-gradient(90deg,#5B2BE0,#F97316);color:#fff;font-weight:800;padding:5px 10px;border-radius:999px;font-size:12px}</style>'+
+    '<div class="bdg-p"><a href="'+esc(lien)+'" target="_blank" rel="noopener"><span class="bdg-t">✨ '+esc(txt)+'</span><b>Essayer →</b></a></div>';
+}
+function montrerSouci(page){ var m=REGLAGES.signalement||"gratuit"; if(m==="aucun") return false; if(m==="tous") return true; return !(page&&page.premium); }
+function fenetreSouci(page){ var z=document.getElementById("souci-fen"); if(z) z.remove();
+  var raisons=[["arnaque","🚫 Arnaque ou fausse promesse"],["livraison","📦 Commande jamais reçue"],["choquant","😟 Contenu choquant ou interdit"],["autre","✍️ Autre chose"]];
+  document.body.insertAdjacentHTML("beforeend",'<div id="souci-fen" class="souci-fond" role="dialog" aria-modal="true"><div class="souci-boite"><button type="button" class="souci-x" aria-label="Fermer">✕</button>'+
+    '<div class="souci-ic">🛟</div><h2>Un souci avec cette page ?</h2><p class="souci-p">Dis-nous ce qui ne va pas. Notre équipe vérifie chaque message, en toute discrétion.</p>'+
+    '<div class="souci-choix">'+raisons.map(function(r){ return '<button type="button" data-souci="'+r[0]+'">'+r[1]+'</button>'; }).join("")+'</div>'+
+    '<textarea id="souci-txt" rows="3" placeholder="Explique en quelques mots (facultatif)"></textarea><button type="button" class="souci-ok" disabled>Envoyer</button></div></div>');
+  z=document.getElementById("souci-fen"); var choix="";
+  var fermer=function(){ z.remove(); }; z.querySelector(".souci-x").onclick=fermer; z.addEventListener("click",function(e){ if(e.target===z) fermer(); });
+  [].forEach.call(z.querySelectorAll("[data-souci]"),function(b){ b.onclick=function(){ choix=b.textContent; [].forEach.call(z.querySelectorAll("[data-souci]"),function(x){ x.classList.toggle("on",x===b); }); z.querySelector(".souci-ok").disabled=false; }; });
+  z.querySelector(".souci-ok").onclick=function(){ var t=z.querySelector("#souci-txt").value.trim(); try{ window.Pageo.signaler(page.id,(choix+(t?" — "+t:"")).slice(0,500)); }catch(e){}
+    z.querySelector(".souci-boite").innerHTML='<div class="souci-ic">🙏</div><h2>Merci !</h2><p class="souci-p">Ton message a bien été envoyé. Notre équipe va vérifier cette page.</p><button type="button" class="souci-ok">Fermer</button>'; z.querySelector(".souci-ok").onclick=fermer; };
+}
+function lecteurVideo(u){ u=String(u||"").trim(); var m;
+  if((m=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/))) return '<iframe src="https://www.youtube.com/embed/'+m[1]+'?rel=0&modestbranding=1&playsinline=1" allow="encrypted-media;fullscreen;picture-in-picture" allowfullscreen title="Vidéo"></iframe>';
+  if((m=u.match(/vimeo\.com\/(?:video\/)?(\d+)/))) return '<iframe src="https://player.vimeo.com/video/'+m[1]+'?title=0&byline=0&portrait=0" allow="fullscreen;picture-in-picture" allowfullscreen title="Vidéo"></iframe>';
+  if((m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]{20,})/))) return '<iframe src="https://drive.google.com/file/d/'+m[1]+'/preview" allow="fullscreen" allowfullscreen title="Vidéo"></iframe>';
+  if(/facebook\.com|fb\.watch/i.test(u)) return '<iframe src="https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(u)+'&show_text=false" allow="encrypted-media;fullscreen;picture-in-picture" allowfullscreen title="Vidéo"></iframe>';
+  if((m=u.match(/tiktok\.com\/.*video\/(\d+)/))) return '<iframe src="https://www.tiktok.com/embed/v2/'+m[1]+'" allow="fullscreen" allowfullscreen title="Vidéo"></iframe>';
+  return '<video src="'+esc(u)+'" controls playsinline preload="metadata"></video>'; }
+function codePixels(px){ if(!px) return ""; var h="";
+  var fb=String(px.fb||"").replace(/\D/g,""), tt=String(px.tiktok||"").replace(/[^A-Za-z0-9]/g,""), ga=String(px.ga||"").replace(/[^A-Za-z0-9-]/g,"");
+  if(fb) h+="<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','"+fb+"');fbq('track','PageView');<\/script>";
+  if(tt) h+="<script>!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=['page','track','identify','instances','debug','on','off','once','ready','alias','group','enableCookie','disableCookie'];ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.load=function(e,n){var r='https://analytics.tiktok.com/i18n/pixel/events.js';ttq._i=ttq._i||{};ttq._i[e]=[];ttq._i[e]._u=r;ttq._t=ttq._t||{};ttq._t[e]=+new Date;ttq._o=ttq._o||{};ttq._o[e]=n||{};var s=d.createElement('script');s.type='text/javascript';s.async=!0;s.src=r+'?sdkid='+e+'&lib='+t;var a=d.getElementsByTagName('script')[0];a.parentNode.insertBefore(s,a)};ttq.load('"+tt+"');ttq.page();}(window,document,'ttq');<\/script>";
+  if(ga) h+="<script async src=\"https://www.googletagmanager.com/gtag/js?id="+ga+"\"><\/script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','"+ga+"');<\/script>";
+  if(px.autre) h+=String(px.autre);
+  return h; }
+function pixelEvenement(ev,d){ d=d||{}; var v=+d.montant||0, cur=(d.devise&&/^[A-Z]{3}$/.test(d.devise))?d.devise:"XOF", o=v?{value:v,currency:cur}:{};
+  try{ if(window.fbq) fbq("track",ev,o); }catch(e){}
+  try{ if(window.ttq) ttq.track(ev==="Purchase"?"CompletePayment":"SubmitForm",o); }catch(e){}
+  try{ if(window.gtag) gtag("event",ev==="Purchase"?"purchase":"generate_lead",o); }catch(e){} }
+/* ---------- Outils communs ---------- */
+function bqCouleur(c){ return /^#[0-9a-f]{6}$/i.test(c||"")?c:"#4F2BD9"; }
+function bqTexteSur(c){ var n=parseInt(bqCouleur(c).slice(1),16); return ((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>150?"#15112E":"#FFFFFF"; }
+function bqImage(u){ return /^https:\/\//i.test(u||"")?String(u):""; }
+function bqEntier(t){ var n=String(t==null?"":t).replace(/[^\d]/g,"").slice(0,9); return n===""?null:+n; }
+var BQ_FORMES={doux:"14px",rond:"999px",carre:"4px"}, BQ_FONDS={blanc:"#FFFFFF",creme:"#FFFBF2",rose:"#FFF6F8",vert:"#F4FBF6",bleu:"#F4F8FE"};
+/* Vidéo : YouTube, Vimeo, Drive, Facebook, TikTok, ou un fichier (stockage Pagéo, .mp4…). Rien n'est chargé avant que le client touche ▶ */
+function bqVideoType(u){ u=String(u||"").trim(); if(!/^https:\/\//i.test(u)) return ""; var m;
+  if(m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/i)) return "yt:"+m[1];
+  if(/vimeo\.com\/(?:video\/)?\d+|drive\.google\.com\/(?:file\/d\/|open\?id=)[\w-]{20,}|facebook\.com\/|fb\.watch\/|tiktok\.com\/.*video\/\d+/i.test(u)) return "cadre";
+  if(/\.(mp4|webm|mov|m4v|ogv)([?#]|$)/i.test(u)) return "fichier"; return "lien"; }
+function bqVideo(u,titre){ var t=bqVideoType(u); if(!t) return "";
+  if(t==="lien") return '<a class="bq-wa" target="_blank" rel="noopener" href="'+esc(u)+'">▶ '+esc(titre||"Voir la vidéo")+'</a>';
+  if(t==="fichier") return '<video class="bq-vid" src="'+esc(u)+'#t=0.1" controls playsinline preload="metadata"></video>';
+  return '<button type="button" class="bq-vid" data-bq-video="'+esc(u)+'" aria-label="'+esc(titre||"Voir la vidéo")+'">'+(t.indexOf("yt:")===0?'<img src="https://i.ytimg.com/vi/'+t.slice(3)+'/hqdefault.jpg" alt="" loading="lazy">':'')+'<i>▶</i></button>'; }
+function bqFormats(p){ return (Array.isArray(p.formats)?p.formats:[]).filter(function(x){ return x&&x.n&&+x.p>0; }).map(function(x){ return {n:String(x.n),p:+x.p,u:Math.max(1,+x.u||1)}; }); }
+function bqEtoiles(n){ n=Math.round(+n||0); return '<span class="bq-et" role="img" aria-label="'+n+' étoiles sur 5">'+"★★★★★".slice(0,n)+'<i>'+"★★★★★".slice(n)+'</i></span>'; }
+function bqReglages(contenu){ var b=(contenu&&contenu.boutique)||{}; return {desc:String(b.desc||""),banniere:bqImage(b.banniere),adresse:String(b.adresse||""),horaires:String(b.horaires||""),logo:bqImage(b.logo),couleur:bqCouleur(b.couleur),monnaie:String(b.monnaie||"FCFA").slice(0,8),numero:String(b.numero||""),whatsapp:b.whatsapp!=="non",
+  annonce:String(b.annonce||""),boutonCoul:/^#[0-9a-f]{6}$/i.test(b.boutonCoul||"")?b.boutonCoul:bqCouleur(b.couleur),boutonTxt:String(b.boutonTxt||""),forme:BQ_FORMES[b.forme]?b.forme:"doux",fond:BQ_FONDS[b.fond]?b.fond:"blanc",video:bqImage(b.video),
+  temoins:(Array.isArray(b.temoins)?b.temoins:[]).filter(function(x){ return x&&(x.t||x.m); }).slice(0,20),faq:(Array.isArray(b.faq)?b.faq:[]).filter(function(x){ return x&&x.q&&x.r; }).slice(0,20),retours:String(b.retours||""),fb:bqImage(b.fb),ig:bqImage(b.ig),tt:bqImage(b.tt),
+  minimum:/^\d{1,9}$/.test(b.minimum)?String(b.minimum):"",gratuitDes:/^\d{1,9}$/.test(b.gratuitDes)?String(b.gratuitDes):"",chAdresse:b.chAdresse==="non"||b.chAdresse==="obl"?b.chAdresse:"oui",chMessage:b.chMessage==="non"?"non":"oui",
+  zones:(Array.isArray(b.zones)?b.zones:[]).filter(function(z){ return z&&z.v&&/^\d{1,9}$/.test(z.f); }),autres:/^\d{1,9}$/.test(b.autres)?String(b.autres):"",merci:String(b.merci||"")}; }
+/* Frais pour une ville : un nombre, ou null = « à confirmer avec le vendeur » (même règle que la base) */
+function bqFrais(r,ville){ var v=String(ville||"").trim().toLowerCase(), z=r.zones.filter(function(x){ return String(x.v).trim().toLowerCase()===v; })[0]; return z?+z.f:r.autres!==""?+r.autres:null; }
+function bqPromo(p){ return p.prixBarre>p.prix?Math.round((p.prixBarre-p.prix)/p.prixBarre*100):0; }
+
+
+async function afficherBoutique(page,P,opt){
+  opt=opt||{}; var AP=!!opt.apercu;
+  var R=bqReglages(page.contenu), L=[], parId={}, panier=[], cat="", q="", tri="", CP=null, AV=null, vue=null, cleP="pg-panier-"+page.id, cleS="pg-suivi-"+page.id;
+  var v=document.createElement("div"); v.id="v-public"; v.className="bq"; 
+  function numWa(){ var n=R.numero.replace(/\D/g,""); return n.length>=8?n:""; }
+  function waQuestion(t){ return "https://wa.me/"+numWa()+"?text="+encodeURIComponent(t); }
+  function tete(){ [["--bq",R.couleur],["--bqt",bqTexteSur(R.couleur)],["--bqb",R.boutonCoul],["--bqbt",bqTexteSur(R.boutonCoul)],["--bqr",BQ_FORMES[R.forme]],["--bqf",BQ_FONDS[R.fond]]].forEach(function(x){ v.style.setProperty(x[0],x[1]); });
+    $("bq-tete").innerHTML=(R.annonce?'<p class="bq-ann">'+esc(R.annonce)+'</p>':'')+(R.banniere?'<img class="bq-ban" src="'+esc(R.banniere)+'" alt="">':'')+'<div class="bq-tete"><div class="bq-l">'+(R.logo?'<img src="'+esc(R.logo)+'" alt="">':'<span>'+esc(page.titre.slice(0,1).toUpperCase())+'</span>')+'</div><div><h1>'+esc(page.titre)+'</h1>'+(R.desc?'<p>'+esc(R.desc)+'</p>':'')+'</div></div>';
+    $("bq-plus").innerHTML=(R.video?'<section><h2>En vidéo</h2>'+bqVideo(R.video)+'</section>':'')+(R.temoins.length?'<section><h2>Ils ont acheté</h2><div class="bq-tems">'+R.temoins.map(function(x){ var ph=bqImage(x.m)&&bqVideoType(x.m)==="lien"&&/\.(jpe?g|png|webp|gif)([?#]|$)/i.test(x.m); return '<div class="bq-tem">'+(ph?'<img src="'+esc(x.m)+'" alt="" loading="lazy">':x.m?bqVideo(x.m,"Voir le témoignage"):'')+(x.t?'<p>« '+esc(x.t)+' »</p>':'')+(x.n?'<b>'+esc(x.n)+'</b>':'')+'</div>'; }).join("")+'</div></section>':'')+
+      (R.faq.length||R.retours?'<section><h2>Questions fréquentes</h2>'+R.faq.map(function(x){ return '<details><summary>'+esc(x.q)+'</summary><p>'+esc(x.r).replace(/\n/g,"<br>")+'</p></details>'; }).join("")+(R.retours?'<details><summary>Échanges et retours</summary><p>'+esc(R.retours).replace(/\n/g,"<br>")+'</p></details>':'')+'</section>':'');
+    $("bq-infos").innerHTML='<p>💵 Tu paies à la livraison</p>'+(R.gratuitDes?'<p>🎁 Livraison offerte dès '+prixAff(+R.gratuitDes,R.monnaie)+'</p>':'')+(R.minimum?'<p>🧺 Commande minimum : '+prixAff(+R.minimum,R.monnaie)+'</p>':'')+(R.zones.length?'<p>🚚 Livraison : '+R.zones.slice(0,6).map(function(z){ return esc(z.v); }).join(", ")+(R.zones.length>6||R.autres!==""?" et d’autres villes":"")+'</p>':'')+(R.adresse?'<p>📍 '+esc(R.adresse)+'</p>':'')+(R.horaires?'<p>🕐 '+esc(R.horaires)+'</p>':'')+(numWa()?'<a class="bq-wa" target="_blank" rel="noopener" data-bq-wa href="'+esc(waQuestion("Bonjour, j’ai une question sur votre boutique « "+page.titre+" »."))+'">💬 Écrire au vendeur sur WhatsApp</a>':'')+(R.fb||R.ig||R.tt?'<p class="bq-res">'+[["fb","Facebook"],["ig","Instagram"],["tt","TikTok"]].map(function(x){ return R[x[0]]?'<a target="_blank" rel="noopener" href="'+esc(R[x[0]])+'">'+x[1]+'</a>':''; }).join("")+'</p>':''); }
+  v.innerHTML='<header id="bq-tete"></header>'+
+    '<div class="bq-outils"><input type="search" id="bq-q" placeholder="Chercher un produit" aria-label="Chercher un produit"><div class="bq-cats" id="bq-cats"></div><select id="bq-tri" aria-label="Trier les produits"><option value="">Trier : conseillés</option><option value="p">Prix croissant</option><option value="d">Prix décroissant</option><option value="r">Promotions d’abord</option></select></div><main id="bq-grille" class="bq-grille"><p class="bq-info">Chargement des produits…</p></main>'+
+    '<div id="bq-plus" class="bq-plus"></div><section id="bq-infos" class="bq-infos"></section><p class="bq-bas"><button type="button" data-suivre>📦 Suivre ma commande</button></p>'+badgePageo((page.contenu||{}).badge,false,(PUBLIC||{}).code)+(!AP&&montrerSouci(page)?'<p class="pub-pied"><a href="#" id="pub-signaler">Un souci avec cette page ? Dis-le-nous</a></p>':'')+
+    '<button type="button" class="bq-barre" id="bq-barre" data-panier hidden></button><div class="bq-fond" id="bq-fond" hidden><div class="bq-fen" id="bq-fen" role="dialog" aria-modal="true" aria-label="Boutique" tabindex="-1"></div></div>';
+  document.body.appendChild(v);
+  var fond=$("bq-fond"), fen=$("bq-fen"), prix=function(n){ return prixAff(n,R.monnaie); }; tete();
+  if($("pub-signaler")) $("pub-signaler").onclick=function(e){ e.preventDefault(); fenetreSouci(page); };
+
+  /* ----- Produits ----- */
+  function ranger(l){ L=(l||[]).map(function(p){ p.prix=+p.prix; p.prixBarre=+p.prixBarre||0; p.images=(p.images||[]).map(bqImage).filter(Boolean); p.fo=bqFormats(p); return p; }); parId={}; L.forEach(function(p){ parId[p.id]=p; }); ajuster(); }
+  async function charger(){
+    if(AP) return true;
+    if(opt.produits){ ranger(opt.produits); opt.produits=null; return true; } /* reçus avec la page */
+    for(var i=0;i<3;i++){ try{ var r=await avecDelai(P.sb.rpc("produits_boutique",{p_page:page.id}),12000); if(r.error) throw r.error; ranger(r.data); return true; }catch(e){ console.warn(e); await new Promise(function(z){ setTimeout(z,800*(i+1)); }); } }
+    return false; }
+  function garder(){ if(AP) return; try{ localStorage.setItem(cleP,JSON.stringify(panier)); }catch(e){} }
+  function dansPanier(id,sauf){ return panier.reduce(function(n,l){ return n+(l.id===id&&l!==sauf?l.q*unites(l):0); },0); }
+  /* Format ou lot choisi : son prix et son nombre d'unités */
+  function format(p,f){ return p.fo.filter(function(x){ return x.n===f; })[0]||null; }
+  function unites(l){ var x=format(parId[l.id],l.f); return x?x.u:1; }
+  function prixL(l){ var p=parId[l.id], x=format(p,l.f); return x?x.p:p.prix; }
+  function detailL(l){ return [l.f,l.o].filter(Boolean).join(" · "); }
+  function maxi(p,l,f){ var x=format(p,l?l.f:f); return Math.max(0,Math.min(99,p.reste==null?99:Math.floor((p.reste-dansPanier(p.id,l))/(x?x.u:1)))); }
+  /* Panier gardé sur le téléphone : on retire ce qui n'existe plus, on baisse ce qui dépasse le stock */
+  function ajuster(){ var bouge=false; panier=panier.filter(function(l){ if(!l||!parId[l.id]||!(l.q>0)||(parId[l.id].fo.length?!format(parId[l.id],l.f):l.f)){ bouge=true; return false; } return true; }); panier.forEach(function(l){ var m=maxi(parId[l.id],l); if(l.q>m){ l.q=m; bouge=true; } }); panier=panier.filter(function(l){ return l.q>0; }); if(bouge) garder(); return bouge; }
+  function sous(){ return panier.reduce(function(n,l){ return n+prixL(l)*l.q; },0); }
+  function remise(){ return CP?Math.min(CP.remise,sous()):0; }
+  function frais(vi){ var f=bqFrais(R,vi); return f&&R.gratuitDes!==""&&sous()-remise()>=+R.gratuitDes?0:f; }
+  function nbArt(){ return panier.reduce(function(n,l){ return n+l.q; },0); }
+  function photo(p){ return p.images[0]?'<img src="'+esc(p.images[0])+'" alt="" loading="lazy">':'<span class="bq-sans">🛍️</span>'; }
+  function lignePrix(p){ return '<span class="bq-prix">'+(p.fo.length>1?'<small>Dès</small>':'')+'<b>'+prix(p.prix)+'</b>'+(bqPromo(p)?'<s>'+prix(p.prixBarre)+'</s>':'')+'</span>'; }
+  function grille(){
+    var cs=[]; L.forEach(function(p){ if(p.cat&&cs.indexOf(p.cat)<0) cs.push(p.cat); });
+    $("bq-cats").innerHTML=cs.length>1?[""].concat(cs).map(function(c){ return '<button type="button" data-cat="'+esc(c)+'" aria-pressed="'+(c===cat)+'">'+esc(c||"Tout")+'</button>'; }).join(""):""; $("bq-q").hidden=L.length<7; $("bq-tri").hidden=L.length<5;
+    var n=function(t){ return String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }, l=L.filter(function(p){ return (!cat||p.cat===cat)&&(!q||n(p.nom+" "+p.cat).indexOf(n(q))>=0); });
+    if(tri) l=l.slice().sort(function(a,b){ return tri==="p"?a.prix-b.prix:tri==="d"?b.prix-a.prix:bqPromo(b)-bqPromo(a); });
+    $("bq-grille").innerHTML=l.length?l.map(function(p){ var pr=bqPromo(p); return '<button type="button" class="bq-carte'+(p.reste===0?" fini":"")+'" data-produit="'+esc(p.id)+'"><span class="bq-ph">'+photo(p)+(p.reste===0?'<em>Épuisé</em>':pr?'<em class="pr">-'+pr+' %</em>':p.vedette?'<em class="ve">⭐ À la une</em>':'')+'</span><span class="bq-n">'+esc(p.nom)+'</span>'+(p.nbAvis?'<span class="bq-nt">'+bqEtoiles(p.note)+' ('+p.nbAvis+')</span>':'')+lignePrix(p)+'</button>'; }).join(""):'<p class="bq-info">'+(L.length?"Aucun produit trouvé.":"Les produits arrivent bientôt.")+'</p>';
+    barre(); }
+  function barre(){ var n=nbArt(), b=$("bq-barre"); b.hidden=!n; b.innerHTML=n?'<span>Voir mon panier ('+n+')</span><b>'+prix(sous())+'</b>':""; v.classList.toggle("bq-plein",!!n); }
+
+  /* ----- Fenêtres (le bouton « retour » du téléphone les ferme) ----- */
+  function ouvrir(h,nom){ if(!vue&&!AP) history.pushState({bq:1},""); vue=nom; fen.innerHTML='<button type="button" class="bq-x" data-fermer aria-label="Fermer">✕</button>'+h; fond.hidden=false; document.body.style.overflow="hidden"; fen.scrollTop=0; if(!AP) fen.focus({preventScroll:true}); }
+  function cacher(){ vue=null; fond.hidden=true; fen.innerHTML=""; document.body.style.overflow=""; }
+  function fermer(){ if(!vue) return; cacher(); if(!AP&&history.state&&history.state.bq) history.back(); }
+  window.addEventListener("popstate",function(){ if(vue) cacher(); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") fermer(); });
+  fond.addEventListener("click",function(e){ if(e.target===fond) fermer(); });
+
+  var F=null;
+  function ficheP(id){ var p=parId[id]; if(!p) return; var os=lignesOptions(p.options), f0=p.fo.length===1?p.fo[0].n:"", m=p.fo.length?Math.max.apply(null,p.fo.map(function(x){ return maxi(p,null,x.n); })):maxi(p); F={p:p,os:os,ch:os.map(function(){ return ""; }),q:1,f:f0};
+    ouvrir((p.images.length?'<div class="bq-gal">'+p.images.map(function(u,i){ return '<img src="'+esc(u)+'" alt="'+esc(p.nom)+(p.images.length>1?", photo "+(i+1):"")+'">'; }).join("")+'</div>':'')+'<h2>'+esc(p.nom)+'</h2>'+(p.nbAvis?'<p class="bq-nt">'+bqEtoiles(p.note)+' '+(+p.note).toLocaleString("fr-FR")+' · '+p.nbAvis+' avis</p>':'')+'<div id="bq-px">'+lignePrix(p)+'</div>'+(p.reste>0&&p.reste<=5?'<p class="bq-peu">Plus que '+p.reste+' en stock</p>':'')+(p.desc?'<p class="bq-desc">'+esc(p.desc).replace(/\n/g,"<br>")+'</p>':'')+
+      (p.fo.length?'<div class="bq-opt bq-fos"><b>Choisis ton format</b><div>'+p.fo.map(function(x){ return '<button type="button" data-format="'+esc(x.n)+'" aria-pressed="'+(x.n===f0)+'"'+(maxi(p,null,x.n)<1?" disabled":"")+'><span>'+esc(x.n)+'</span><b>'+prix(x.p)+'</b></button>'; }).join("")+'</div></div>':'')+
+      os.map(function(o,k){ return '<div class="bq-opt"><b>'+esc(o[0])+'</b><div>'+o[1].map(function(x){ return '<button type="button" data-choix="'+k+'" aria-pressed="false">'+esc(x)+'</button>'; }).join("")+'</div></div>'; }).join("")+
+      '<p class="bq-err" id="bq-err" role="alert"></p>'+(p.reste===0?'<button class="bq-bt" disabled>Épuisé</button>':m<1?'<button class="bq-bt" type="button" data-panier>Tout le stock est déjà dans ton panier</button>':'<div class="bq-achat"><div class="bq-qte"><button type="button" data-q="-1" aria-label="Moins">−</button><b id="bq-qv">1</b><button type="button" data-q="1" aria-label="Plus">+</button></div><button type="button" class="bq-bt sec" data-ajouter>Ajouter au panier</button></div><button type="button" class="bq-bt" data-acheter>'+esc(R.boutonTxt||"Commander maintenant")+'</button>')+(numWa()?'<a class="bq-wa" target="_blank" rel="noopener" data-bq-wa href="'+esc(waQuestion("Bonjour, j’ai une question sur « "+p.nom+" » ("+prix(p.prix)+")."))+'">💬 Poser une question</a>':'')+(AP?'':'<button type="button" class="bq-lien" data-partager>↗ Partager ce produit</button>')+(p.video?'<h3 class="bq-aussi">En vidéo</h3>'+bqVideo(p.video,"Voir la vidéo de "+p.nom):'')+(p.usage?'<h3 class="bq-aussi">Comment l’utiliser</h3><p class="bq-desc">'+esc(p.usage).replace(/\n/g,"<br>")+'</p>':'')+'<div id="bq-avis"></div>'+aussi(p),"produit"); if(p.nbAvis) lesAvis(p); }
+  async function lesAvis(p){ if(!AV){ try{ var r=await avecDelai(P.sb.rpc("avis_boutique",{p_page:page.id}),12000); if(r.error) return; AV=r.data||[]; }catch(e){ return; } } var z=$("bq-avis"), l=AV.filter(function(a){ return a.produit===p.id; }); if(!z||!F||F.p!==p||!l.length) return;
+    z.innerHTML='<h3 class="bq-aussi">Avis des clients</h3>'+l.slice(0,20).map(function(a){ return '<div class="bq-av"><b>'+esc(a.nom)+'</b> '+bqEtoiles(a.note)+'<small>Achat vérifié</small>'+(a.texte?'<p>'+esc(a.texte)+'</p>':'')+'</div>'; }).join(""); }
+  /* D'autres produits : la même catégorie d'abord */
+  function aussi(p){ var l=L.filter(function(x){ return x.id!==p.id&&x.reste!==0; }).sort(function(a,b){ return (b.cat===p.cat)-(a.cat===p.cat); }).slice(0,4); return l.length?'<h3 class="bq-aussi">Tu aimeras aussi</h3><div class="bq-rang">'+l.map(function(x){ return '<button type="button" class="bq-carte" data-produit="'+esc(x.id)+'"><span class="bq-ph">'+photo(x)+'</span><span class="bq-n">'+esc(x.nom)+'</span>'+lignePrix(x)+'</button>'; }).join("")+'</div>':""; }
+  function manque(){ if(R.minimum!==""&&sous()<+R.minimum) return '<p class="bq-peu">Commande minimum : '+prix(+R.minimum)+'. Il manque '+prix(+R.minimum-sous())+'.</p>'; if(R.gratuitDes!==""&&sous()<+R.gratuitDes) return '<p class="bq-peu ok">Encore '+prix(+R.gratuitDes-sous())+' et la livraison est offerte.</p>'; return ""; }
+  function voirPanier(){ if(!panier.length) return ouvrir('<h2>Mon panier</h2><p class="bq-info">Ton panier est vide.</p>',"panier");
+    ouvrir('<h2>Mon panier</h2>'+panier.map(function(l,i){ var p=parId[l.id]; return '<div class="bq-lg"><span class="bq-mi">'+photo(p)+'</span><div><b>'+esc(p.nom)+'</b>'+(detailL(l)?'<small>'+esc(detailL(l))+'</small>':'')+'<span>'+prix(prixL(l)*l.q)+'</span></div><div class="bq-qte pt"><button type="button" data-lg="'+i+':-1" aria-label="'+(l.q>1?"Moins":"Retirer")+'">'+(l.q>1?"−":"🗑")+'</button><b>'+l.q+'</b><button type="button" data-lg="'+i+':1" aria-label="Plus"'+(l.q>=maxi(p,l)?" disabled":"")+'>+</button></div></div>'; }).join("")+
+      '<div class="bq-tot"><b>Sous-total</b><b>'+prix(sous())+'</b></div>'+manque()+'<button type="button" class="bq-bt" data-commander-bq'+(R.minimum!==""&&sous()<+R.minimum?" disabled":"")+'>Commander</button><button type="button" class="bq-lien" data-fermer>Continuer mes achats</button>',"panier"); }
+
+  /* ----- Commande ----- */
+  function caisse(msg){ var ps=PAYS_VISITEUR, s={}; try{ s=JSON.parse(localStorage.getItem("pg-client")||"{}"); }catch(e){} var pz=pays(s.pays||ps[2]);
+    ouvrir('<h2>Ma commande</h2><p class="bq-err" id="bq-err" role="alert">'+esc(msg||"")+'</p><form id="bq-form" novalidate><label>Nom et prénom<input name="nom" autocomplete="name" maxlength="120" value="'+esc(s.nom||"")+'"></label><label>Pays<select name="pays">'+optionsPays(pz[2])+'</select></label>'+
+      '<label>Ton numéro WhatsApp<span class="bq-tel"><i id="bq-ind">'+esc(pz[1])+'</i><input name="tel" type="tel" inputmode="tel" autocomplete="tel-national" value="'+esc(s.tel||"")+'"></span></label>'+
+      (R.zones.length?'<label>Ville de livraison<select name="villeS"><option value="">Choisis ta ville</option>'+R.zones.map(function(z){ return '<option value="'+esc(z.v)+'"'+(s.ville===z.v?" selected":"")+'>'+esc(z.v)+' · '+(+z.f?prix(+z.f):"gratuit")+'</option>'; }).join("")+'<option value="*">Autre ville</option></select></label><label id="bq-av" hidden>Écris ta ville<input name="ville" maxlength="120"></label>':'<label>Ville de livraison<input name="ville" maxlength="120" value="'+esc(s.ville||"")+'"></label>')+
+      (R.chAdresse==="non"?'':'<label>Quartier ou point de repère'+(R.chAdresse==="obl"?'':' (facultatif)')+'<input name="adresse" maxlength="200" value="'+esc(s.adresse||"")+'"></label>')+(R.chMessage==="non"?'':'<label>Message (facultatif)<input name="message" maxlength="500"></label>')+
+      '<details class="bq-code"'+(CP?" open":"")+'><summary>J’ai un code promo</summary><div class="bq-tel"><input id="bq-code" aria-label="Code promo" maxlength="20" autocapitalize="characters" autocomplete="off" value="'+esc(CP?CP.code:"")+'"><button type="button" class="bq-bt sec" data-code>Appliquer</button></div><p id="bq-code-m" role="status"></p></details><div id="bq-recap"></div><button class="bq-bt" id="bq-valider">Valider ma commande</button><p class="bq-note">Tu paies à la livraison.</p></form>',"caisse"); recap(); }
+  function villeDe(f){ return (f.villeS&&f.villeS.value!=="*"?f.villeS.value:f.ville.value).trim(); }
+  function recap(){ var f=$("bq-form"); if(!f) return; if(f.villeS) $("bq-av").hidden=f.villeS.value!=="*"; var vi=villeDe(f), fr=vi?frais(vi):undefined;
+    $("bq-recap").innerHTML='<div class="bq-tot l"><span>Articles ('+nbArt()+')</span><span>'+prix(sous())+'</span></div>'+(CP?'<div class="bq-tot l"><span>Code '+esc(CP.code)+'</span><span>− '+prix(remise())+'</span></div>':'')+'<div class="bq-tot l"><span>Livraison</span><span>'+(fr===undefined?"Selon ta ville":fr===null?"À confirmer":fr?prix(fr):"Gratuite")+'</span></div><div class="bq-tot"><b>Total'+(fr==null?" sans livraison":"")+'</b><b>'+prix(sous()-remise()+(fr||0))+'</b></div>'; }
+  var CODE_ER={CODE_EPUISE:"Ce code a déjà été utilisé le nombre de fois prévu.",CODE_INVALIDE:"Ce code n’existe pas ou n’est plus valable."};
+  function codeErreur(m){ var x=/CODE_MINIMUM:(\d+)/.exec(m); return x?"Ce code marche à partir de "+prix(+x[1])+" d’achat.":/CODE_EPUISE/.test(m)?CODE_ER.CODE_EPUISE:/CODE_INVALIDE/.test(m)?CODE_ER.CODE_INVALIDE:"Internet est faible, réessaie."; }
+  async function appliquerCode(bt){ var c=$("bq-code").value.trim().toUpperCase(), z=$("bq-code-m"); if(!c){ CP=null; z.textContent=""; return recap(); } if(AP){ z.textContent="C’est un aperçu : les codes marchent dans ta vraie boutique."; return; }
+    bt.disabled=true; z.textContent="Vérification…"; var r; try{ r=await avecDelai(P.sb.rpc("verifier_code",{p_page:page.id,p_code:c,p_sous:sous()}),12000); }catch(e){ r={error:e}; } bt.disabled=false; if(!document.body.contains(z)) return;
+    if(r.error){ CP=null; z.className="bq-err"; z.textContent=codeErreur(String(r.error.message||"")); } else { CP={code:r.data.code,remise:+r.data.remise}; z.className="bq-peu ok"; z.textContent="Code accepté ✅"; } recap(); }
+  async function valider(f){
+    if(AP){ $("bq-err").textContent="C’est un aperçu : la commande n’est pas envoyée."; fen.scrollTop=0; return; }
+    var pz=pays(f.pays.value), num=f.tel.value.replace(/\D/g,""), ind=pz[1].replace(/\D/g,""), vi=villeDe(f), err=function(t,c){ $("bq-err").textContent=t; if(c) c.focus(); fen.scrollTop=0; };
+    if(num.indexOf("00"+ind)===0) num=num.slice(2+ind.length); else if(num.indexOf(ind)===0&&num.length>=ind.length+8) num=num.slice(ind.length);
+    if(f.nom.value.trim().length<2) return err("Écris ton nom et ton prénom.",f.nom);
+    if(num.length<7||(ind+num).length>15) return err("Vérifie ton numéro : le vendeur t’appelle dessus.",f.tel);
+    if(!vi) return err("Indique ta ville pour la livraison.",f.villeS&&f.villeS.value!=="*"?f.villeS:f.ville);
+    if(R.chAdresse==="obl"&&!f.adresse.value.trim()) return err("Écris ton quartier ou un point de repère.",f.adresse);
+    if($("bq-code").value.trim()&&!CP) return err("Touche « Appliquer » pour ton code promo, ou efface-le.",$("bq-code"));
+    var d={nom:f.nom.value.trim(),telephone:pz[1]+" "+num,pays:pz[2],ville:vi,adresse:f.adresse?f.adresse.value.trim():"",message:f.message?f.message.value.trim():"",code:CP?CP.code:"",attendu:sous()-remise()+(frais(vi)||0),lignes:panier.map(function(l){ return {id:l.id,q:l.q,o:l.o||"",f:l.f||""}; })};
+    /* Une clé par commande : si Internet coupe et que le client réessaie, la base reconnaît le même envoi */
+    var emp=JSON.stringify([d.lignes,d.telephone,d.ville,d.nom,d.adresse,d.message,d.code]), env=null; try{ env=JSON.parse(localStorage.getItem(cleP+"-envoi")||"null"); }catch(e){} env=env||F2; if(!env||env.e!==emp) env={e:emp,c:uuid()}; F2=env; try{ localStorage.setItem(cleP+"-envoi",JSON.stringify(env)); localStorage.setItem("pg-client",JSON.stringify({nom:d.nom,tel:num,pays:pz[2],ville:vi,adresse:d.adresse})); }catch(e){} d.cle=env.c;
+    var bt=$("bq-valider"); bt.disabled=true; bt.textContent="Envoi de ta commande…"; $("bq-err").textContent=""; P.compter(page.id,"clics");
+    var r=null; for(var i=0;i<2;i++){ try{ r=await avecDelai(P.sb.rpc("commander_boutique",{p_page:page.id,p:d}),20000); }catch(e){ r={error:e}; } if(!r.error||r.error.code&&/^[P0-9]/.test(r.error.code)) break; }
+    if(r.error) return echec(r.error);
+    var lignesTxt=panier.map(function(l){ return "• "+parId[l.id].nom+(detailL(l)?" ("+detailL(l)+")":"")+" × "+l.q; }).join("\n"), ref=r.data.reference, tot=+r.data.total, liv=r.data.livraison, rem=+r.data.remise||0, codeU=d.code;
+    try{ if(window.pageoPixel) window.pageoPixel("Purchase",{montant:tot,devise:R.monnaie,produit:page.titre}); }catch(e){}
+    panier=[]; CP=null; F2=null; garder(); try{ localStorage.removeItem(cleP+"-envoi"); localStorage.setItem(cleS,JSON.stringify({r:ref,t:d.telephone})); }catch(e){} charger().then(grille); barre();
+    var numV=R.numero.replace(/\D/g,""), wa=R.whatsapp&&numV.length>=8&&!/FBAN|FBAV|FB_IAB|FBIOS|Instagram/i.test(navigator.userAgent||""), txt="Bonjour, je viens de commander sur « "+page.titre+" » (n° "+ref+") :\n"+lignesTxt+(rem?"\n• Code "+codeU+" : − "+prix(rem):"")+"\n• Livraison : "+(liv==null?"à confirmer":prix(+liv))+"\n• Total : "+prix(tot)+"\n• Nom : "+d.nom+"\n• Téléphone : "+d.telephone+"\n• Ville : "+d.ville+(d.adresse?" ("+d.adresse+")":"");
+    ouvrir('<div class="bq-ok"><div>✅</div><h2>Commande enregistrée</h2><p>Numéro <b>'+esc(ref)+'</b><br>Total : <b>'+prix(tot)+'</b>'+(liv==null?" + livraison à confirmer":"")+'</p><p>'+esc(R.merci||"Le vendeur t’appelle très vite pour confirmer.")+'</p>'+(wa?'<a class="bq-bt wa" target="_blank" rel="noopener" href="https://wa.me/'+numV+'?text='+encodeURIComponent(txt)+'">Envoyer aussi sur WhatsApp</a>':'')+'<button type="button" class="bq-lien" data-fermer>Retour à la boutique</button></div>',"ok"); }
+  var F2=null;
+  function uuid(){ if(window.crypto&&crypto.randomUUID) return crypto.randomUUID(); var a=crypto.getRandomValues(new Uint8Array(16)); a[6]=a[6]&15|64; a[8]=a[8]&63|128; return [].map.call(a,function(x){ return (x+256).toString(16).slice(1); }).join("").replace(/(.{8})(.{4})(.{4})(.{4})/,"$1-$2-$3-$4-"); }
+  async function echec(e){ var m=String(e.message||e), s=/STOCK:(\d+):(.*)/.exec(m), t;
+    if(/CODE_/.test(m)){ CP=null; return caisse(codeErreur(m)); }
+    if(s||/PRODUIT_RETIRE|PRIX_CHANGE|MINIMUM/.test(m)){ if(CP) CP=null; t=/MINIMUM/.test(m)?"Le vendeur a fixé une commande minimum.":s?(+s[1]?"Il ne reste que "+s[1]+" « "+s[2]+" ». ":"« "+s[2]+" » vient d’être épuisé. ")+"Ton panier est corrigé.":/PRIX/.test(m)?"Un prix ou les frais de livraison viennent de changer. Vérifie le nouveau total.":"Un article n’est plus en vente. Ton panier est corrigé.";
+      try{ var np=await P.pagePublique(PUBLIC.code,PUBLIC.slug); if(np&&np.contenu){ R=bqReglages(np.contenu); tete(); } }catch(x){} await charger(); grille(); if(panier.length) caisse(t); else { voirPanier(); fen.querySelector(".bq-info").textContent=t; } return; }
+    t=/LIMITE_MOIS|PAGE_INTROUVABLE/.test(m)?"Les commandes sont fermées pour le moment. Contacte le vendeur"+(R.numero?" au "+R.numero:"")+".":/TROP_DE_COMMANDES/.test(m)?"Tu as déjà passé plusieurs commandes. Attends quelques minutes.":/NUMERO_INVALIDE/.test(m)?"Vérifie ton numéro de téléphone.":"Internet est faible, ta commande n’est pas confirmée. Touche encore « Valider » : elle ne sera pas comptée deux fois.";
+    var bt=$("bq-valider"); if(bt){ bt.disabled=false; bt.textContent="Valider ma commande"; $("bq-err").textContent=t; fen.scrollTop=0; } }
+
+  /* ----- Suivi ----- */
+  function suivi(){ var s={}; try{ s=JSON.parse(localStorage.getItem(cleS)||"{}"); }catch(e){} ouvrir('<h2>Suivre ma commande</h2><form id="bq-suivi"><label>Numéro de commande<input name="r" required autocapitalize="characters" autocomplete="off" value="'+esc(s.r||"")+'"></label><label>Ton téléphone<input name="t" type="tel" required value="'+esc(s.t||"")+'"></label><button class="bq-bt">Voir</button></form><div id="bq-res" role="status"></div>',"suivi"); }
+  async function chercher(f){ if(AP){ $("bq-res").textContent="C’est un aperçu : le suivi marche dans ta vraie boutique."; return; } var z=$("bq-res"), r; z.textContent="Recherche…"; try{ r=await avecDelai(P.sb.rpc("suivre_commande",{p_page:page.id,p_reference:f.r.value,p_telephone:f.t.value}),12000); }catch(e){ r={error:e}; } if(!document.body.contains(z)) return;
+    if(r.error){ z.innerHTML='<p class="bq-err">Internet est faible, réessaie.</p>'; return; } var c=r.data; if(!c){ z.innerHTML='<p class="bq-err">Aucune commande avec ce numéro et ce téléphone.</p>'; return; }
+    var e={non_confirmee:["🕐","Commande reçue","Le vendeur va t’appeler pour confirmer."],confirmee:["📦","Commande confirmée","Le vendeur prépare ta livraison."],livree:["✅","Commande livrée","Merci pour ta confiance."],annulee:["✖️","Commande annulée","Contacte le vendeur si c’est une erreur."]}[c.statut]||["","",""];
+    z.innerHTML='<div class="bq-ok"><div>'+e[0]+'</div><h3>'+e[1]+'</h3><p>'+e[2]+'</p><p>'+(c.articles||[]).map(function(a){ return esc(a.nom)+(a.o?" ("+esc(a.o)+")":"")+" × "+(+a.q); }).join("<br>")+'</p><b>'+prixAff(c.total,c.devise)+'</b></div>'+(c.statut==="livree"?donnerAvis(c):''); SU={r:f.r.value,t:f.t.value}; }
+  var SU=null;
+  function donnerAvis(c){ var vus={}, l=(c.articles||[]).filter(function(a){ if(!a.id||!a.existe||a.avis||vus[a.id]) return false; vus[a.id]=1; return true; }); return l.map(function(a){ return '<form class="bq-noter" data-id="'+esc(a.id)+'"><b>Ton avis sur « '+esc(a.nom)+' »</b><div class="bq-et5">'+[1,2,3,4,5].map(function(n){ return '<button type="button" data-note="'+n+'" aria-label="'+n+' sur 5">★</button>'; }).join("")+'</div><input name="texte" maxlength="600" placeholder="Écris quelques mots (facultatif)" aria-label="Ton avis"><button class="bq-bt sec">Envoyer mon avis</button><p class="bq-err"></p></form>'; }).join(""); }
+  async function envoyerAvis(f){ var n=+f.dataset.n, er=f.querySelector(".bq-err"), bt=f.querySelector(".bq-bt"); if(!n){ er.textContent="Touche les étoiles pour noter."; return; } bt.disabled=true; er.textContent=""; var r; try{ r=await avecDelai(P.sb.rpc("laisser_avis",{p_page:page.id,p_reference:SU.r,p_telephone:SU.t,p_produit:f.dataset.id,p_note:n,p_texte:f.texte.value}),12000); }catch(e){ r={error:e}; } if(r.error){ bt.disabled=false; er.textContent="L’avis n’est pas parti, réessaie."; } else f.innerHTML='<b>Merci pour ton avis 🙏</b>'; }
+
+  /* ----- Touchers ----- */
+  v.addEventListener("click",function(e){ var t=e.target, b;
+    if(b=t.closest("[data-bq-wa]")){ if(AP) e.preventDefault(); else if(unJour("pageo-wa-"+page.id)) P.compter(page.id,"wa"); return; }
+    if(b=t.closest("[data-bq-video]")){ b.outerHTML='<div class="bq-vid">'+lecteurVideo(b.dataset.bqVideo).replace(/(embed\/[\w-]{11}\?)/,"$1autoplay=1&")+'</div>'; return; }
+    if(b=t.closest("[data-code]")) return appliquerCode(b);
+    if(b=t.closest("[data-note]")){ var fo=b.closest("form"); fo.dataset.n=b.dataset.note; [].forEach.call(b.parentNode.children,function(x){ x.classList.toggle("on",+x.dataset.note<=+b.dataset.note); }); return; }
+    if(b=t.closest("[data-format]")){ F.f=b.dataset.format; F.q=1; $("bq-qv").textContent=1; [].forEach.call(b.parentNode.children,function(x){ x.setAttribute("aria-pressed",x===b); }); $("bq-err").textContent=""; $("bq-px").innerHTML='<span class="bq-prix"><b>'+prix(format(F.p,F.f).p)+'</b></span>'; return; }
+    if(t.closest("[data-partager]")){ var lk=location.origin+location.pathname+"?produit="+F.p.id, tx=F.p.nom+" · "+prix(F.p.prix); if(navigator.share) navigator.share({title:F.p.nom,text:tx,url:lk}).catch(function(){}); else window.open("https://wa.me/?text="+encodeURIComponent(tx+"\n"+lk),"_blank","noopener"); return; }
+    if(t.closest("[data-fermer]")) return fermer();
+    if(b=t.closest("[data-cat]")){ cat=b.dataset.cat; return grille(); }
+    if(b=t.closest("[data-produit]")) return ficheP(b.dataset.produit);
+    if(t.closest("[data-panier]")) return voirPanier();
+    if(t.closest("[data-suivre]")) return suivi();
+    if(t.closest("[data-commander-bq]")) return caisse();
+    if(t.closest("[data-recommencer]")) return demarrer();
+    if(b=t.closest("[data-choix]")){ F.ch[+b.dataset.choix]=b.textContent; [].forEach.call(b.parentNode.children,function(x){ x.setAttribute("aria-pressed",x===b); }); $("bq-err").textContent=""; return; }
+    if(b=t.closest("[data-q]")){ F.q=Math.max(1,Math.min(maxi(F.p,null,F.f),F.q+(+b.dataset.q))); $("bq-qv").textContent=F.q; return; }
+    if(t.closest("[data-ajouter],[data-acheter]")){ var direct=!!t.closest("[data-acheter]"), k=F.ch.indexOf(""); if(F.p.fo.length&&!F.f){ $("bq-err").textContent="Choisis ton format."; $("bq-err").scrollIntoView({block:"center"}); return; } if(k>=0){ $("bq-err").textContent="Choisis : "+F.os[k][0]; return; }
+      var o=F.os.map(function(x,i){ return x[0]+" : "+F.ch[i]; }).join(", ").slice(0,80), l=panier.filter(function(x){ return x.id===F.p.id&&x.o===o&&(x.f||"")===F.f; })[0]; if(l) l.q+=F.q; else panier.push({id:F.p.id,o:o,q:F.q,f:F.f}); CP=null; garder(); barre(); return direct&&!(R.minimum!==""&&sous()<+R.minimum)?caisse():voirPanier(); }
+    if(b=t.closest("[data-lg]")){ var z=b.dataset.lg.split(":"), li=panier[+z[0]]; li.q+=+z[1]; if(li.q<1) panier.splice(+z[0],1); CP=null; garder(); barre(); return voirPanier(); } });
+  v.addEventListener("submit",function(e){ e.preventDefault(); if(e.target.id==="bq-form") valider(e.target); else if(e.target.id==="bq-suivi") chercher(e.target); else if(e.target.classList.contains("bq-noter")) envoyerAvis(e.target); });
+  v.addEventListener("change",function(e){ if(e.target.id==="bq-tri"){ tri=e.target.value; return grille(); } if(e.target.name==="pays") $("bq-ind").textContent=pays(e.target.value)[1]; recap(); });
+  v.addEventListener("input",function(e){ if(e.target.id==="bq-q"){ q=e.target.value.trim(); grille(); } else if(e.target.name==="ville") recap(); else if(e.target.id==="bq-code"&&CP){ CP=null; $("bq-code-m").textContent=""; recap(); } });
+
+  async function demarrer(){ $("bq-grille").innerHTML='<p class="bq-info">Chargement des produits…</p>'; if(!await charger()){ $("bq-grille").innerHTML='<div class="bq-info">Internet est faible, les produits ne s’affichent pas.<br><button type="button" class="bq-bt" data-recommencer>Réessayer</button></div>'; return; } grille(); var d=new URLSearchParams(location.search).get("produit"); if(d&&parId[d]) ficheP(d); }
+  if(!AP) try{ var g=JSON.parse(localStorage.getItem(cleP)||"[]"); panier=Array.isArray(g)?g:[]; }catch(e){}
+  demarrer();
+  /* Aperçu : on remplace les données sans tout redessiner (la fiche reste ouverte au même endroit) */
+  return {maj:function(p,l,id){ page=p; R=bqReglages(p.contenu); ranger(l); tete(); grille(); var y=fen.scrollTop; if(id&&parId[id]){ ficheP(id); fen.scrollTop=y; } else if(vue==="produit") cacher(); }};
+}
+
+
+var ZD=document.getElementById("pageo-donnees"); if(!ZD){ location.replace("/"); return; }
+var D=JSON.parse(ZD.textContent), PUBLIC={code:D.code,slug:D.slug};
+/* Demande simple à la base (sans la grosse bibliothèque) */
+async function rpc(nom,corps){ try{ var r=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+nom,{method:"POST",headers:{apikey:SUPABASE_CLE_PUBLIQUE,"Content-Type":"application/json"},body:JSON.stringify(corps)}), t=await r.text(), d=null; try{ d=t?JSON.parse(t):null; }catch(e){} return r.ok?{data:d,error:null}:{data:null,error:d&&d.message?d:{message:"serveur "+r.status}}; }catch(e){ return {data:null,error:{message:String(e&&e.message||e)}}; } }
+function source(){ var r=document.referrer; return /facebook|fb\./i.test(r)?"facebook":/tiktok/i.test(r)?"tiktok":/whatsapp|wa\.me/i.test(r)?"whatsapp":/instagram/i.test(r)?"instagram":r?"autre":"direct"; }
+var P=window.Pageo={sb:{rpc:rpc},pagePublique:async function(c,s){ return (await rpc("page_publique",{p_code:c,p_slug:s})).data; },signaler:function(p,r){ return rpc("signaler",{p_page:p,p_raison:r}); },
+  compter:function(p,t,pc,src){ return fetch(SUPABASE_URL+"/rest/v1/rpc/compter",{method:"POST",keepalive:true,headers:{apikey:SUPABASE_CLE_PUBLIQUE,"Content-Type":"application/json"},body:JSON.stringify({p_page:p,p_type:t,p_pays:pc||null,p_source:src||null})}).catch(function(){}); }};
+var rg=D.reglages||{}; REGLAGES.badgeTexte=rg.badge_texte||""; REGLAGES.signalement=rg.signalement||"gratuit";
+if(unJour("pageo-vu-"+D.page.id)) P.compter(D.page.id,"visites",PAYS_VISITEUR[2],source());
+afficherBoutique(D.page,P,{produits:D.produits});
+try{ var hp=codePixels(D.pixels); if(hp){ window.pageoPixel=pixelEvenement; document.head.appendChild(document.createRange().createContextualFragment(hp)); } }catch(e){}
+})();
+</script></body></html>
