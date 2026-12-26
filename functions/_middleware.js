@@ -17,6 +17,7 @@ const SUPABASE_CLE_PUBLIQUE = "sb_publishable_ceiKUtWwppGRxLCYKsrKKw_sVsdy3CA";
 const DESCRIPTIONS = {
   astuce: "Découvre cette astuce 👉 clique pour voir la vidéo.",
   vente: "Commande maintenant, livraison rapide 👉 clique pour voir.",
+  boutique: "Choisis tes articles, paie à la livraison 👉 clique pour voir la boutique.",
   inscription: "Inscris-toi gratuitement 👉 clique pour rejoindre.",
 };
 
@@ -98,20 +99,50 @@ function imageDepuisPage(p) {
   return "";
 }
 
+/* ---------- Pages publiques sur une adresse séparée (sécurité) ----------
+   Le code écrit par un vendeur ne doit jamais s'exécuter à l'adresse où les vendeurs se connectent.
+   Variable Cloudflare PAGES_HOST = pages.monpageo.com  → activé.  Variable absente → comme avant.
+   - monpageo.com/CODE/page        → envoie vers pages.monpageo.com/CODE/page (les anciens liens marchent toujours)
+   - pages.monpageo.com, le reste  → renvoie vers monpageo.com (on ne se connecte jamais sur cette adresse) */
+function hotePages(env) {
+  const h = String((env && env.PAGES_HOST) || "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  return /^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?$/.test(h) || /^[a-z0-9-]+\.localhost(:\d+)?$/.test(h) ? h : "";
+}
+function aiguillage(url, seg, hote) {
+  if (!hote) return null;
+  /* Même règle que l'application (js5.js, PUBLIC) : /CODE/page ou ?p=CODE/page */
+  const q = (url.searchParams.get("p") || "").split("/");
+  const parLien = q.length === 2 && q[0] && q[1];
+  const parChemin = seg.length === 2 && seg[0] !== "api" && seg[0][0] !== "." && !/\.html?$/i.test(seg[1]);
+  if (url.host !== hote) {
+    if (!parLien && !parChemin) return null;
+    const p = new URLSearchParams(url.search); p.delete("p"); const s = p.toString();
+    const chemin = parLien ? "/" + encodeURIComponent(q[0]) + "/" + encodeURIComponent(q[1]) : "/" + seg.join("/");
+    return url.protocol + "//" + hote + chemin + (s ? "?" + s : "");
+  }
+  const fichier = seg.length === 1 && /\.(js|png|jpe?g|webp|svg|ico|txt|webmanifest)$/i.test(seg[0]) && seg[0] !== "sw.js";
+  return parChemin && !parLien || fichier ? null : url.protocol + "//" + hote.replace(/^[^.]+\./, "") + "/";
+}
+
 export async function onRequest(ctx) {
   const { request, next, env } = ctx;
   const url = new URL(request.url);
   const seg = url.pathname.split("/").filter(Boolean);
+  const hote = hotePages(env), ailleurs = aiguillage(url, seg, hote);
+  if (ailleurs) return new Response(null, { status: 302, headers: { location: ailleurs, "cache-control": "no-store" } });
 
   // Accueil et liens de parrainage (/?ref=…) : l'image de Pagéo, prise sur la même adresse que le lien
   if (request.method === "GET" && seg.length === 0) {
     const rep = await next();
     if (!(rep.headers.get("content-type") || "").includes("text/html")) return rep;
     const img = url.origin + "/partage-pageo.jpg";
+    const accueil = new Response(rep.body, rep);
+    accueil.headers.set("content-security-policy", "frame-ancestors 'self'"); // l'espace vendeur ne peut pas être caché dans une autre page
     return new HTMLRewriter()
+      .on("head", { element(e) { if (hote) e.append(`<meta name="pageo-pages" content="${esc(hote)}">`, { html: true }); } })
       .on('meta[property="og:image"]', { element(e) { e.setAttribute("content", img); } })
       .on('meta[name="twitter:image"]', { element(e) { e.setAttribute("content", img); } })
-      .transform(rep);
+      .transform(accueil);
   }
 
   // Seulement les adresses de pages : /CODE/nom-de-la-page
