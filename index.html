@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F4F3F9">
 <title>Pagéo — Tes pages. Tes clics. Tes clients sur WhatsApp.</title>
-<script>(function(){var s=location.pathname.split("/").filter(Boolean),q=new URLSearchParams(location.search).get("p");if((s.length===2&&!/[.]html?$/i.test(s[1]))||(q&&q.split("/").length===2))document.documentElement.className+=" pg-mode";})();</script>
+<script>(function(){var s=location.pathname.split("/").filter(Boolean),q=new URLSearchParams(location.search).get("p");if((s.length===2&&!/[.]html?$/i.test(s[1]))||(q&&q.split("/").length===2))document.documentElement.className+=" pg-mode";else{try{if(!/^#(connexion|inscription|nouveau-mdp|recuperation)$|type=recovery/.test(location.hash)&&Object.keys(localStorage).some(function(k){return /^sb-.+-auth-token$/.test(k)}))document.documentElement.className+=" ouvre-mode";}catch(e){}}})();</script>
 <meta name="description" content="Crée tes pages astuces, de vente et d’inscription. Les commandes arrivent sur ton WhatsApp, et tu suis tes vrais chiffres.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Pagéo">
@@ -20,7 +20,7 @@
 <meta name="twitter:image" content="https://monpageo.com/partage-pageo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{
   --ind:#4F2BD9;--ind2:#6D4AFF;--nuit:#15112E;--ciel:#38BDF8;--ciel2:#0EA5E9;--ora:#FF7A1A;--rose:#FF4F8B;--vert:#16A34A;--wa:#22C55E;
@@ -1176,8 +1176,10 @@ body.glisse-en-cours{user-select:none;-webkit-user-select:none}
 .verrou.secoue .vr-points{animation:vrSecoue .4s}
 @keyframes vrSecoue{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
 /* ====== Version 21 : ouverture, canal ====== */
-#ouverture{position:fixed;inset:0;z-index:2147481000;background:rgba(245,243,255,.94);display:flex;align-items:center;justify-content:center;transition:opacity .25s}
-#ouverture.fin{opacity:0}
+#ouverture{position:fixed;inset:0;z-index:2147481000;background:rgba(245,243,255,.94);display:flex;align-items:center;justify-content:center}
+html:not(.ouvre-mode) #ouverture{display:none}
+.ouv-logo{height:44px;width:auto;margin-bottom:6px}
+html.ouvre-mode .vue{visibility:hidden}
 .ouv-b{display:flex;flex-direction:column;align-items:center;gap:8px;color:#15112E;font-family:inherit}
 .ouv-b b{font-size:17px}.ouv-b small{color:#64748B}
 .ouv-rond{width:52px;height:52px;border-radius:50%;border:5px solid #E9E3FF;border-top-color:#6D4AFF;border-right-color:#FF7A1A;animation:ouvTourne .8s linear infinite}
@@ -1446,15 +1448,77 @@ html.pg-mode:not(.pg-pret) body::after{content:"";position:fixed;left:50%;top:45
   body.ed-tel #feuille-reg,body.ed-tel #feuille-ajout{top:calc(var(--ed-tel-top,56px) + 46vh)!important;bottom:0!important;max-height:none!important;height:auto!important;overflow-y:auto;overscroll-behavior:contain;transform:none!important}
 }
 
+/* ====== Version 53 : connexion fiable ====== */
+#ecran-souci{position:fixed;inset:0;z-index:2147480500;background:#F5F3FF;display:flex;align-items:center;justify-content:center;padding:20px}
+.es-b{max-width:400px;text-align:center;display:grid;gap:12px;justify-items:center;background:#fff;border-radius:22px;padding:28px 22px;box-shadow:0 12px 40px rgba(21,17,46,.1)}
+.es-i{font-size:46px;line-height:1}.es-b h1{font-size:21px;margin:0}.es-b p{margin:0;color:#475569;line-height:1.5}.es-b .btn{width:100%}
+#souci-donnees{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border-radius:14px;font-size:14px;line-height:1.45}
+#souci-donnees span{flex:1 1 200px}#souci-donnees.sd-attente{background:#EEF2FF;color:#312E81}#souci-donnees.sd-rate{background:#FFF7ED;color:#7C2D12;border:1px solid #FED7AA}
+#souci-donnees .ouv-rond{width:20px;height:20px;border-width:3px;flex:none}
+#souci-donnees button{border:0;border-radius:11px;padding:10px 14px;font:700 14px inherit;font-family:inherit;background:#EA580C;color:#fff;cursor:pointer}
+html.chiffres-attente #chiffres{animation:chAttente 1s ease-in-out infinite alternate}
+@keyframes chAttente{from{opacity:.35}to{opacity:.75}}
+.wf-note{margin:10px 0 0;text-align:center;color:#64748B;font-size:13px}
+.wf-hote{position:static!important;height:0;padding:0!important;margin:0!important}
+.wf-hote .fen-boite:has(.cmd-ok) h3.tt{display:none}
+.wf-hote .wf-indic{padding-left:6px;padding-right:2px}
+html.pages-absentes #banniere-abo{display:none}
+
+/* ===== Boutique : côté vendeur ===== */
+#s-boutique .carte{margin-bottom:12px}
+.bqv-depart{text-align:center;max-width:520px;margin:0 auto;display:grid;gap:12px;padding:28px 20px}.bqv-depart .champ{text-align:left}.bqv-depart .btn{width:100%}.bqv-ic{font-size:44px}
+.bqv-vide{text-align:center;padding:28px 18px}
+.bqv-tete{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.bqv-logo{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:22px;overflow:hidden;flex:none}.bqv-logo img{width:100%;height:100%;object-fit:cover}
+.bqv-nom{flex:1 1 180px;min-width:0}.bqv-nom>b{font-size:18px;margin-right:8px;overflow-wrap:anywhere}.bqv-lien{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bqv-actions,.bqv-barre{display:flex;gap:8px;flex-wrap:wrap}.bqv-ong,.bqv-barre{margin-bottom:12px}
+.bqv-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+.bqv-prod{display:flex;align-items:center;gap:8px;padding:10px;margin:0!important}.bqv-prod.cachee .bqv-ph{opacity:.45}
+.bqv-ouvrir{flex:1;min-width:0;display:flex;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:0;cursor:pointer}
+.bqv-ph{width:62px;height:62px;border-radius:12px;background:var(--s2);display:grid;place-items:center;font-size:24px;overflow:hidden;flex:none}.bqv-ph img{width:100%;height:100%;object-fit:cover}
+.bqv-txt{display:grid;min-width:0}.bqv-txt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bqv-txt small{color:var(--doux)}.bqv-txt .bqv-rupt{color:var(--er-t);font-weight:700}
+.bqv-pied{display:flex;align-items:center;gap:16px;margin-top:16px}.bqv-sup{color:var(--er-t)}
+#bq-reg h3{margin-bottom:12px}#bq-reg input[type=color]{height:44px;padding:4px}
+.bqv-z{display:grid;grid-template-columns:1fr 1fr 36px;gap:8px;margin:8px 0}.bqv-z input{min-width:0;border:1.5px solid var(--ligne);border-radius:11px;padding:10px 12px;background:#fff}
+.bqv-cmd{background:var(--s2);border-radius:14px;padding:12px;margin:12px 0;display:grid;gap:8px}.bqv-cl{display:flex;align-items:center;gap:10px}.bqv-cl img,.bqv-cl>span{width:44px;height:44px;border-radius:9px;object-fit:cover;background:#fff;display:grid;place-items:center;flex:none}.bqv-cl>div{flex:1;min-width:0}.bqv-cl small{display:block;color:var(--doux)}.bqv-cl>b{white-space:nowrap}.bqv-ct{display:flex;justify-content:space-between}
+
+/* ===== Boutique : côté client ===== */
+.bq{min-height:100vh;background:#fff;color:#15112E;padding-bottom:20px}.bq.bq-plein{padding-bottom:96px}.bq [hidden]{display:none!important}
+.bq-tete{background:var(--bq);color:var(--bqt);padding:22px max(16px,calc(50vw - 520px));display:flex;gap:14px;align-items:center}.bq-tete>div:last-child{min-width:0}.bq-tete h1{font-size:23px;overflow-wrap:anywhere}.bq-tete p{margin-top:5px;font-size:14.5px;line-height:1.4}
+.bq-l{width:62px;height:62px;border-radius:16px;overflow:hidden;background:#fff;color:#15112E;display:grid;place-items:center;font-size:26px;font-weight:800;flex:none}.bq-l img{width:100%;height:100%;object-fit:cover}
+.bq-outils,.bq-grille{max-width:1040px;margin:0 auto;padding:14px 16px 0}
+.bq input,.bq select{width:100%;border:1.5px solid #D9D5E8;border-radius:12px;padding:12px;font-size:16px;background:#fff;min-width:0}.bq input:focus,.bq select:focus{outline:2px solid var(--bq);outline-offset:1px}
+.bq-cats{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px}.bq-cats button,.bq-opt button{border:1.5px solid #D9D5E8;background:#fff;border-radius:999px;padding:9px 15px;font-weight:700;font-size:14px;white-space:nowrap;cursor:pointer}.bq-cats button[aria-pressed=true],.bq-opt button[aria-pressed=true]{background:var(--bq);border-color:var(--bq);color:var(--bqt)}
+.bq-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:18px 12px}
+.bq-carte{border:0;background:none;padding:0;text-align:left;cursor:pointer;display:grid;gap:4px;align-content:start;min-width:0}.bq-ph{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:#F4F3F9;display:grid;place-items:center;margin-bottom:4px}.bq-ph img,.bq-mi img{width:100%;height:100%;object-fit:cover}.bq-sans{font-size:36px}.bq-ph em{position:absolute;left:8px;top:8px;background:#15112E;color:#fff;font-style:normal;font-weight:800;font-size:12px;border-radius:8px;padding:4px 8px}.bq-ph em.pr{background:#BE185D}.fini img,.fini .bq-sans{opacity:.45}
+.bq-n{font-weight:600;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.bq-prix{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.bq-prix s{color:#6B6785;font-size:13px}
+.bq-info{grid-column:1/-1;text-align:center;color:#5B5878;padding:34px 10px;line-height:1.6}.bq-bas{text-align:center;margin:30px 0 6px}.bq-bas button,.bq-lien{border:0;background:none;font-weight:700;padding:12px;cursor:pointer;color:#15112E;text-decoration:underline;text-underline-offset:3px}.bq-lien{display:block;margin:4px auto 0}
+.bq-barre{position:fixed;z-index:50;left:max(12px,calc(50vw - 300px));right:max(12px,calc(50vw - 300px));bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;border:0;border-radius:16px;padding:17px 18px;background:var(--bq);color:var(--bqt);font-weight:800;box-shadow:0 8px 26px rgba(21,17,46,.3);cursor:pointer}
+.bq-fond{position:fixed;inset:0;z-index:60;background:rgba(21,17,46,.55);display:flex;align-items:flex-end;justify-content:center}.bq-fen{position:relative;background:#fff;width:100%;max-width:520px;max-height:92vh;max-height:92dvh;overflow-y:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));outline:none}
+@media(min-width:700px){.bq-fond{align-items:center}.bq-fen{border-radius:22px}.bq-grille{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
+.bq-fen h2{font-size:21px;margin:0 44px 10px 0;overflow-wrap:anywhere}.bq-x{position:sticky;top:0;float:right;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:#F1EFF8;font-weight:800;cursor:pointer}
+.bq-gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;margin:0 0 14px;clear:both;padding-top:8px}.bq-gal img{width:100%;flex:none;aspect-ratio:1;object-fit:cover;border-radius:16px;scroll-snap-align:center}.bq-gal img:not(:only-child){width:90%}
+.bq-fen .bq-prix{font-size:19px}.bq-peu{color:#B45309;font-weight:700;margin-top:6px}.bq-desc{margin:12px 0;line-height:1.55;color:#3F3B5C;overflow-wrap:anywhere}.bq-opt{margin:14px 0}.bq-opt>div{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.bq-achat{display:flex;gap:10px;margin-top:14px}.bq-qte{display:flex;align-items:center;border:1.5px solid #D9D5E8;border-radius:14px;flex:none}.bq-qte button{width:44px;height:48px;border:0;background:none;font-size:20px;font-weight:700;cursor:pointer}.bq-qte button:disabled{opacity:.3}.bq-qte b{min-width:22px;text-align:center}.bq-qte.pt button{width:40px;height:40px;font-size:17px}
+.bq-bt{display:block;width:100%;border:0;border-radius:14px;padding:15px 16px;background:var(--bq);color:var(--bqt);font-weight:800;text-align:center;text-decoration:none;cursor:pointer}.bq-bt:disabled{opacity:.55}.bq-bt.wa{background:#15803D;color:#fff}
+.bq-err{color:#BE123C;font-weight:700}.bq-err:not(:empty){margin:8px 0 12px}
+.bq-lg{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #ECE9F4}.bq-mi{width:58px;height:58px;border-radius:12px;overflow:hidden;background:#F4F3F9;display:grid;place-items:center;flex:none}.bq-mi .bq-sans{font-size:22px}.bq-lg>div:nth-child(2){flex:1;min-width:0;display:grid;gap:2px}.bq-lg small{color:#5B5878}
+.bq-tot{display:flex;justify-content:space-between;gap:12px;padding:14px 0;font-size:17px}.bq-tot.l{padding:4px 0;font-size:15px;color:#3F3B5C}
+#bq-form,#bq-suivi{display:grid;gap:12px}#bq-form label,#bq-suivi label{display:grid;gap:6px;font-weight:700;font-size:14px}.bq-tel{display:flex;gap:8px;align-items:center}.bq-tel i{font-style:normal;background:#F1EFF8;border-radius:12px;padding:12px;white-space:nowrap}.bq-note{text-align:center;color:#5B5878;font-size:14px}
+.bq-ok{text-align:center;display:grid;gap:12px;padding:12px 0}.bq-ok>div{font-size:44px}.bq-ok h2{margin:0}.bq-ok p{line-height:1.55}
+#v-public.bq{background:#fff}.bq-fen h2+*,.bq-ok{clear:both}#bq-fiche .ed-art-ph,#bq-reg .ed-art-ph{margin-bottom:14px}
+
 </style>
 </head>
 <body>
+<div id="ouverture" role="status" aria-live="polite"><div class="ouv-b"><img src="data:image/webp;base64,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" data-logo alt="Pagéo" class="ouv-logo"><div class="ouv-rond"></div><b>Ouverture de ton espace…</b><small>Quelques secondes</small></div></div>
 <!-- ================= ACCUEIL ================= -->
 <div id="v-accueil" class="vue">
   <header class="acc-tete">
     <a href="#accueil" class="logo-chip" aria-label="Pagéo, accueil"><img src="" data-logo alt="Pagéo"></a>
     <div class="droite"><a href="#connexion" class="btn btn-sec btn-pe">Se connecter</a><a href="#inscription" class="btn btn-pri btn-pe">S’inscrire</a></div>
   </header>
+<script>(function(){var l=document.querySelectorAll("[data-logo]");for(var i=1;i<l.length;i++)l[i].src=l[0].src;})();</script>
   <main class="acc">
     <span class="badge">Pour les distributeurs MLM et les e-commerçants en Afrique</span>
     <h1>Crée tes pages. <span class="g">Suis tes clics.</span> Vends sur WhatsApp.</h1>
@@ -1496,8 +1560,8 @@ html.pg-mode:not(.pg-pret) body::after{content:"";position:fixed;left:50%;top:45
       </form>
       <form id="f-con" class="cache" novalidate>
         <h1 style="font-size:24px">Content de te revoir</h1>
-        <p class="aide" style="margin:4px 0 14px">Connecte-toi avec ton e-mail ou ton numéro WhatsApp.</p>
-        <div class="champ"><label for="c-id">E-mail ou numéro WhatsApp</label><input id="c-id" autocomplete="username"></div>
+        <p class="aide" style="margin:4px 0 14px">Connecte-toi avec ton adresse e-mail et ton mot de passe.</p>
+        <div class="champ"><label for="c-id">Adresse e-mail</label><input id="c-id" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
         <div class="champ"><label for="c-mdp">Mot de passe</label><div class="mdp"><input id="c-mdp" type="password" autocomplete="current-password"><button type="button" class="oeil" data-oeil="c-mdp" aria-label="Afficher le mot de passe">👁️</button></div></div>
         <p style="text-align:right;margin:-4px 0 12px"><a href="#recuperation" class="btn-lien" id="mdp-oublie" style="font-size:14px">Mot de passe oublié ?</a></p>
         <p class="msg err" id="c-err" role="alert" style="margin-bottom:8px"></p>
@@ -1658,6 +1722,12 @@ html.pg-mode:not(.pg-pret) body::after{content:"";position:fixed;left:50%;top:45
         <div class="carte" style="padding:6px"><div class="tz"><table class="table"><thead><tr><th>Client</th><th>Téléphone</th><th>Page / produit</th><th>Statut</th><th>Quand</th></tr></thead><tbody id="tb-cmd"></tbody></table></div></div>
       </section>
 
+      <!-- BOUTIQUE -->
+      <section id="s-boutique" class="sec cache">
+        <div class="ent"><div><h1>Ma boutique</h1><p>Tous tes produits sous un seul lien, avec panier et paiement à la livraison.</p></div></div>
+        <div id="bq-zone"></div>
+      </section>
+
       <!-- AFFILIATION -->
       <section id="s-affiliation" class="sec cache">
         <div class="ent"><div><h1>Affiliation</h1><p>Invite des personnes, accompagne ton équipe et suis tes gains.</p></div></div>
@@ -1788,7 +1858,42 @@ const SUPABASE_URL = "https://wurirnqjilzitkkwsfoo.supabase.co";
 const SUPABASE_CLE_PUBLIQUE = "sb_publishable_ceiKUtWwppGRxLCYKsrKKw_sVsdy3CA";
 
 /* « lock » simple : évite les blocages de connexion sur certains téléphones (verrou du navigateur jamais libéré) */
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_CLE_PUBLIQUE, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit", lock: (nom, attente, fn) => fn() } });
+/* Demandes à la base : jamais d'attente sans fin.
+   - Si rien n'arrive pendant quelques secondes, la demande est coupée et refaite (lectures et mot de passe seulement).
+   - Une réponse longue qui arrive petit à petit n'est PAS coupée : seul le silence compte.
+   - Les enregistrements (pages, commandes…) ne sont jamais refaits tout seuls : pas de doublon. */
+async function demandeFiable(entree, options) {
+  const o = options || {}, adresse = String((entree && entree.url) || entree), m = String(o.method || (entree && entree.method) || "GET").toUpperCase();
+  let delais = null;
+  if (/\/rest\/v1\//.test(adresse)) { if (m === "GET" || /\/rpc\/(lien_paiement_pour_moi|page_publique|produits_boutique|suivre_commande)/.test(adresse)) delais = [8000, 12000, 20000]; }
+  else if (/\/auth\/v1\/token\?grant_type=password/.test(adresse)) delais = [10000, 20000];
+  else if (/\/auth\/v1\/logout/.test(adresse)) delais = [5000];
+  else if (/\/auth\/v1\//.test(adresse)) delais = m === "GET" ? [10000, 15000] : [25000];
+  if (!delais || typeof AbortController === "undefined") return fetch(entree, options);
+  for (let i = 0; ; i++) {
+    const dernier = i === delais.length - 1, arret = new AbortController(); let minuterie;
+    const veille = () => { clearTimeout(minuterie); minuterie = setTimeout(() => arret.abort(), delais[i]); };
+    if (o.signal) { if (o.signal.aborted) arret.abort(); else o.signal.addEventListener("abort", () => arret.abort(), { once: true }); }
+    try {
+      veille();
+      const r = await fetch(entree, Object.assign({}, o, { signal: arret.signal }));
+      if (r.status >= 500 && !dernier) throw new TypeError("Failed to fetch (serveur " + r.status + ")");
+      if (!r.body || !r.body.getReader || r.status === 204 || r.status === 304) { clearTimeout(minuterie); return r; }
+      const lecteur = r.body.getReader(), morceaux = [];
+      for (;;) { veille(); const x = await lecteur.read(); if (x.done) break; morceaux.push(x.value); }
+      return new Response(new Blob(morceaux), { status: r.status, statusText: r.statusText, headers: r.headers });
+    } catch (e) {
+      if (dernier || (o.signal && o.signal.aborted)) throw /abort/i.test((e && e.name) || "") ? new TypeError("Failed to fetch (délai dépassé)") : e;
+      await new Promise((z) => setTimeout(z, 500 + i * 1000));
+    } finally { clearTimeout(minuterie); }
+  }
+}
+/* Une lecture ratée est une ERREUR, jamais une liste vide (sinon le vendeur croit que ses pages ont disparu) */
+function lignesOuErreur(r) { if (r.error) throw r.error; return r.data || []; }
+/* La base donne 1000 lignes au maximum par demande : on lit la suite tant qu'il en reste */
+async function toutLire(demande) { let tout = [], n; do { const l = lignesOuErreur(await demande(tout.length, tout.length + 999)); n = l.length; tout = tout.concat(l); } while (n === 1000); return tout; }
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_CLE_PUBLIQUE, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit", lock: (nom, attente, fn) => fn() }, global: { fetch: demandeFiable } });
 /* L'utilisateur connecté, lu sur le téléphone (sans aller-retour Internet à chaque fois) */
 async function moi() { const { data: { session } } = await sb.auth.getSession(); return session ? session.user : null; }
 
@@ -1806,7 +1911,10 @@ const Pageo = {
     return data;
   },
   async connecter(email, motDePasse) {
-    const { data, error } = await sb.auth.signInWithPassword({ email, password: motDePasse });
+    email = String(email || "").trim().toLowerCase();
+    let { data, error } = await sb.auth.signInWithPassword({ email, password: motDePasse });
+    /* Certains claviers ajoutent un espace au début ou à la fin du mot de passe */
+    if (error && /invalid login credentials/i.test(error.message || "") && motDePasse !== motDePasse.trim()) ({ data, error } = await sb.auth.signInWithPassword({ email, password: motDePasse.trim() }));
     if (error) throw error;
     return data;
   },
@@ -1820,7 +1928,8 @@ const Pageo = {
   async monProfil() {
     const user = await moi();
     if (!user) return null;
-    const { data } = await sb.from("profils").select("*").eq("id", user.id).single();
+    const { data, error } = await sb.from("profils").select("*").eq("id", user.id).single();
+    if (error) throw error;
     return data;
   },
   async majProfil(champs) {
@@ -1857,8 +1966,8 @@ const Pageo = {
 
   // ---------------- Réglages ----------------
   async reglages() {
-    const { data } = await sb.from("reglages").select("cle, valeur");
-    return Object.fromEntries((data || []).map((r) => [r.cle, r.valeur]));
+    const data = lignesOuErreur(await sb.from("reglages").select("cle, valeur"));
+    return Object.fromEntries(data.map((r) => [r.cle, r.valeur]));
   },
   async enregistrerReglages(obj) {
     const lignes = Object.entries(obj).map(([cle, valeur]) => ({ cle, valeur: String(valeur) }));
@@ -1869,12 +1978,12 @@ const Pageo = {
   async mesPages() {
     const u = await moi(); if (!u) return [];
     /* Sans la colonne « html » (lourde) : elle est chargée à part, en arrière-plan (voir htmlDesPages) */
-    return (await sb.from("pages").select("id,proprietaire,titre,type,slug,mode,contenu,redirection,statut,publie_le,maj_le,supprime_le").eq("proprietaire", u.id).order("publie_le", { ascending: false })).data || [];
+    return lignesOuErreur(await sb.from("pages").select("id,proprietaire,titre,type,slug,mode,contenu,redirection,statut,publie_le,maj_le,supprime_le").eq("proprietaire", u.id).order("publie_le", { ascending: false }));
   },
   /* Le code HTML des pages en code HTML, chargé après l'ouverture du compte */
   async htmlDesPages() {
     const u = await moi(); if (!u) return [];
-    return (await sb.from("pages").select("id,html").eq("proprietaire", u.id).eq("mode", "html")).data || [];
+    return lignesOuErreur(await sb.from("pages").select("id,html").eq("proprietaire", u.id).eq("mode", "html"));
   },
   async htmlDePage(id) {
     const { data, error } = await sb.from("pages").select("html").eq("id", id).single();
@@ -1894,13 +2003,18 @@ const Pageo = {
 
   // ---------------- Statistiques ----------------
   async stats(pageIds, du, au) {
-    return (await sb.from("stats_jour").select("*").in("page_id", pageIds).gte("jour", du).lte("jour", au).order("jour")).data || [];
+    return toutLire((a, b) => sb.from("stats_jour").select("*").in("page_id", pageIds).gte("jour", du).lte("jour", au).order("jour", { ascending: false }).order("page_id").range(a, b));
   },
 
   // ---------------- Commandes et inscrits ----------------
+  /* Les 300 plus récents d'abord (ouverture rapide) ; la suite arrive juste après (contactsSuite) */
   async contacts() {
     const u = await moi(); if (!u) return [];
-    return (await sb.from("contacts").select("*, pages(titre)").eq("proprietaire", u.id).order("cree_le", { ascending: false })).data || [];
+    return lignesOuErreur(await sb.from("contacts").select("*, pages(titre)").eq("proprietaire", u.id).order("cree_le", { ascending: false }).order("id").range(0, 299));
+  },
+  async contactsSuite() {
+    const u = await moi(); if (!u) return [];
+    return toutLire((a, b) => sb.from("contacts").select("*, pages(titre)").eq("proprietaire", u.id).order("cree_le", { ascending: false }).order("id").range(300 + a, 300 + b));
   },
   async changerStatut(id, statut) { return sb.from("contacts").update({ statut }).eq("id", id); },
   async marquerLu(id) { return sb.from("contacts").update({ lu: true }).eq("id", id); },
@@ -1909,12 +2023,12 @@ const Pageo = {
   },
 
   // ---------------- Affiliation ----------------
-  async mesFilleuls() { return (await sb.from("mes_filleuls").select("*")).data || []; },
+  async mesFilleuls() { return lignesOuErreur(await sb.from("mes_filleuls").select("*")); },
   async mesCommissions() {
     const u = await moi(); if (!u) return [];
-    return (await sb.from("paiements").select("montant, commission, paye_le").eq("parrain_id", u.id)).data || [];
+    return lignesOuErreur(await sb.from("paiements").select("montant, commission, paye_le").eq("parrain_id", u.id));
   },
-  async lienPaiementPourMoi() { const { data } = await sb.rpc("lien_paiement_pour_moi"); return data || ""; },
+  async lienPaiementPourMoi() { const { data, error } = await sb.rpc("lien_paiement_pour_moi"); if (error) throw error; return data || ""; },
 
   // ---------------- Domaine ----------------
   async enregistrerDomaine(domaine) {
@@ -1971,7 +2085,7 @@ window.Pageo = Pageo;
   if(h==="elios1999.github.io"||h==="www.monpageo.com"||/\.pages\.dev$/.test(h)){ location.replace("https://monpageo.com"+location.pathname+location.search+location.hash); }
 })();
 
-var LOGO="data:image/webp;base64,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";
+var LOGO=document.querySelector('[data-logo]').src;
 document.querySelectorAll('[data-logo]').forEach(function(i){ i.src=LOGO; });
 var INDICATIFS="AF93,AL355,DZ213,AD376,AO244,AG1,AR54,AM374,AU61,AT43,AZ994,BS1,BH973,BD880,BB1,BY375,BE32,BZ501,BJ229,BT975,BO591,BA387,BW267,BR55,BN673,BG359,BF226,BI257,KH855,CM237,CA1,CV238,CF236,TD235,CL56,CN86,CO57,KM269,CG242,CD243,CR506,CI225,HR385,CU53,CY357,CZ420,DK45,DJ253,DM1,DO1,EC593,EG20,SV503,GQ240,ER291,EE372,SZ268,ET251,FJ679,FI358,FR33,GA241,GM220,GE995,DE49,GH233,GR30,GD1,GT502,GN224,GW245,GY592,HT509,HN504,HK852,HU36,IS354,IN91,ID62,IR98,IQ964,IE353,IL972,IT39,JM1,JP81,JO962,KZ7,KE254,KI686,KW965,KG996,LA856,LV371,LB961,LS266,LR231,LY218,LI423,LT370,LU352,MO853,MG261,MW265,MY60,MV960,ML223,MT356,MH692,MR222,MU230,MX52,FM691,MD373,MC377,MN976,ME382,MA212,MZ258,MM95,NA264,NR674,NP977,NL31,NZ64,NI505,NE227,NG234,KP850,MK389,NO47,OM968,PK92,PW680,PS970,PA507,PG675,PY595,PE51,PH63,PL48,PT351,PR1,QA974,RE262,RO40,RU7,RW250,KN1,LC1,VC1,WS685,SM378,ST239,SA966,SN221,RS381,SC248,SL232,SG65,SK421,SI386,SB677,SO252,ZA27,KR82,SS211,ES34,LK94,SD249,SR597,SE46,CH41,SY963,TW886,TJ992,TZ255,TH66,TL670,TG228,TO676,TT1,TN216,TR90,TM993,TV688,UG256,UA380,AE971,GB44,US1,UY598,UZ998,VU678,VA39,VE58,VN84,YE967,ZM260,ZW263,GP590,MQ596,GF594,YT262,NC687,PF689,XK383,CW599,AW297,BM1,KY1,GL299,GI350,FO298"
 ;
@@ -2066,16 +2180,17 @@ var ICO={
   commandes:'<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/>',
   domaine:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
   abonnement:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/>',
+  boutique:'<path d="M4 9v11h16V9M3 9l2-5h14l2 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM9 20v-6h6v6"/>',
   affiliation:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
   admin:'<path d="M12 2l8 4v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/>',
   plus:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'
 };
 function svg(n){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICO[n]+'</svg>'; }
-var NAV=[["tableau","Tableau de bord","Accueil"],["pages","Mes pages","Pages"],["commandes","Commandes","Commandes"],["affiliation","Affiliation","Affiliation"],["domaine","Nom de domaine","Domaine"],["abonnement","Abonnement","Abonnement"],["admin","Administration","Admin"]];
-var TITRES={tableau:"Tableau de bord",pages:"Mes pages",detail:"Résultats de la page",creer:"Créer une page",depart:"Créer une page",editeur:"Créateur de page",html:"Code HTML",commandes:"Commandes",affiliation:"Affiliation",domaine:"Nom de domaine",abonnement:"Abonnement",profil:"Mon profil",admin:"Administration"};
+var NAV=[["tableau","Tableau de bord","Accueil"],["pages","Mes pages","Pages"],["commandes","Commandes","Commandes"],["boutique","Ma boutique","Boutique"],["affiliation","Affiliation","Affiliation"],["domaine","Nom de domaine","Domaine"],["abonnement","Abonnement","Abonnement"],["admin","Administration","Admin"]];
+var TITRES={tableau:"Tableau de bord",pages:"Mes pages",detail:"Résultats de la page",creer:"Créer une page",depart:"Créer une page",editeur:"Créateur de page",html:"Code HTML",commandes:"Commandes",boutique:"Ma boutique",affiliation:"Affiliation",domaine:"Nom de domaine",abonnement:"Abonnement",profil:"Mon profil",admin:"Administration"};
 function lienNav(n,court){ return '<a class="nav" href="#'+n[0]+'" data-sec="'+n[0]+'">'+svg(n[0])+(court?n[2]:n[1])+'</a>'; }
-$("nav-lat").innerHTML=NAV.map(function(n,i){ if(n[0]==="admin"&&!USER.admin) return ""; return (i===4?'<div class="nav-sep">Mon compte</div>':i===6?'<div class="nav-sep">Propriétaire</div>':'')+lienNav(n); }).join("");
-$("nav-haut").innerHTML=NAV.filter(function(n){ return n[0]!=="admin"||USER.admin; }).map(function(n){ return '<a class="nav" href="#'+n[0]+'" data-sec="'+n[0]+'">'+svg(n[0])+{tableau:"Tableau de bord",pages:"Mes pages",commandes:"Commandes",affiliation:"Affiliation",domaine:"Domaine",abonnement:"Abonnement",admin:"Admin"}[n[0]]+'</a>'; }).join("");
+$("nav-lat").innerHTML=NAV.map(function(n,i){ if(n[0]==="admin"&&!USER.admin) return ""; return (n[0]==="domaine"?'<div class="nav-sep">Mon compte</div>':n[0]==="admin"?'<div class="nav-sep">Propriétaire</div>':'')+lienNav(n); }).join("");
+$("nav-haut").innerHTML=NAV.filter(function(n){ return n[0]!=="admin"||USER.admin; }).map(function(n){ return '<a class="nav" href="#'+n[0]+'" data-sec="'+n[0]+'">'+svg(n[0])+{tableau:"Tableau de bord",pages:"Mes pages",commandes:"Commandes",boutique:"Ma boutique",affiliation:"Affiliation",domaine:"Domaine",abonnement:"Abonnement",admin:"Admin"}[n[0]]+'</a>'; }).join("");
 $("nav-bas").innerHTML=lienNav(NAV[0],1)+lienNav(NAV[1],1)+'<button class="plus-creer" id="mb-creer" aria-label="Créer une page">+</button>'+lienNav(NAV[2],1)+'<button class="nav" id="mb-plus">'+svg("plus")+'Plus</button>';
 $("plus-f").innerHTML=NAV.slice(3).filter(function(n){ return n[0]!=="admin"||USER.admin; }).map(function(n){ return lienNav(n); }).join("")+'<a class="nav" href="#profil">👤 Mon profil</a>';
 $("mb-creer").addEventListener("click",function(){ location.hash="#creer"; });
@@ -2122,7 +2237,7 @@ function route(){
   $("titre-ecran").textContent=TITRES[h]||"";
   if(typeof banniereAbo==="function") banniereAbo();
   if((h==="creer"||h==="depart"||h==="html")&&!peutCreer()){ location.hash="#pages"; setTimeout(paywall,150); return; }
-  var f={tableau:tableau,pages:listePages,detail:function(){ detail(pageCourante); },creer:ecranTypes,depart:ecranDepart,commandes:commandes,affiliation:affiliation,domaine:domaine,abonnement:abonnement,profil:profil,admin:admin}[h]; if(f) f();
+  var f={tableau:tableau,pages:listePages,detail:function(){ detail(pageCourante); },creer:ecranTypes,depart:ecranDepart,commandes:commandes,boutique:function(){ ecranBoutique(); },affiliation:affiliation,domaine:domaine,abonnement:abonnement,profil:profil,admin:admin}[h]; if(f) f();
   if(h!=="editeur") document.body.classList.remove("plein");
   document.body.classList.toggle("mode-ed",h==="editeur");
   ["feuille-reg","feuille-ajout"].forEach(function(f){ var x=$(f); if(x) x.hidden=true; });
@@ -2894,89 +3009,134 @@ if(REEL){
   document.documentElement.classList.add("mode-reel");
   /* les données d'exemple disparaissent : tout vient de Supabase */
   viderEt(PAGES,[]); viderEt(CONTACTS,[]); viderEt(FILLEULS,[]);
-  USER.admin=false;
+  USER.admin=false; ["prenom","nom","email","tel","recep"].forEach(function(k){ USER[k]=""; });
   var lc=document.querySelector('label[for="c-id"]'); if(lc) lc.textContent="Adresse e-mail";
 }
 
-/* ---------- Chargement de toutes les données du compte ---------- */
+/* ---------- Session : lue sur le téléphone, jamais d'attente sans fin ---------- */
+/* Une session encore enregistrée mais illisible = Internet trop faible, PAS une déconnexion. */
+function sessionGardee(){ try{ return Object.keys(localStorage).some(function(k){ return /^sb-.+-auth-token$/.test(k)&&!!localStorage.getItem(k); }); }catch(e){ return false; } }
+async function lireSession(){
+  try{ var r=await avecDelai(window.Pageo.sb.auth.getSession(),navigator.onLine===false?1500:15000), s=r.data&&r.data.session; if(!s&&sessionGardee()) return {session:null,souci:r.error||new Error("Failed to fetch")}; return {session:s||null}; }
+  catch(e){ return sessionGardee()?{session:null,souci:e}:{session:null}; }
+}
+/* ---------- Bandeau : ce qui charge encore, ou ce qui n'a pas pu charger ---------- */
+var ETAT_DONNEES={attente:[],rate:[]};
+function bandeauDonnees(){
+  var z=$("souci-donnees"), e=ETAT_DONNEES, hote=document.querySelector("#v-app .zone"); if(!hote) return;
+  document.documentElement.classList.toggle("pages-absentes",e.attente.concat(e.rate).indexOf("tes pages")>=0);
+  if(!e.attente.length&&!e.rate.length){ if(z) z.remove(); return; }
+  if(!z){ z=document.createElement("div"); z.id="souci-donnees"; z.setAttribute("role","status"); var c=$("s-tableau"); c.parentNode.insertBefore(z,c.parentNode.firstChild); }
+  z.className=e.rate.length?"sd-rate":"sd-attente";
+  z.innerHTML=e.rate.length?'<span>⚠️ Internet est faible : <b>'+esc(e.rate.join(", "))+'</b> n’ont pas pu s’afficher. <b>Rien n’est perdu.</b></span><button type="button" data-recharger>🔄 Réessayer</button>'
+    :'<i class="ouv-rond"></i><span>Chargement de <b>'+esc(e.attente.join(", "))+'</b>…</span>';
+}
+function rafraichirEcran(){ var h=(location.hash||"").slice(1), f={tableau:tableau,pages:listePages,commandes:commandes,affiliation:affiliation,boutique:function(){ var n=$("bq-nom"); if(!$("bq-corps")&&!(n&&!maBoutique()&&(n.value||document.activeElement===n))) ecranBoutique(); }}[h]; if(f&&!$("v-app").classList.contains("cache")){ try{ f(); }catch(e){ console.error(e); } } }
+function versContact(c){ return {id:c.id,nom:c.nom,pays:c.pays||"BF",tel:c.telephone,ville:c.ville||"",zone:c.zone||"",adresse:c.adresse||"",email:c.email||"",message:c.message||"",pageId:c.page_id,page:PAGES.filter(function(p){ return p.id===c.page_id; })[0]||{titre:(c.pages&&c.pages.titre)||"Page"},type:c.type==="commande"?"Commande":"Inscrit",statut:c.type==="commande"?STATUT_DE[c.statut]||"Non confirmée":undefined,rejoint:c.statut==="rejoint",qte:c.quantite,produit:c.produit,montant:c.montant!=null?+c.montant:null,devise:c.devise||"FCFA",canal:c.canal||"formulaire",relanceLe:c.relance_le||null,relanceEtape:+(c.relance_etape||0),converti:!!c.converti,articles:c.articles||null,livraison:c.livraison!=null?+c.livraison:null,reference:c.reference||"",lu:c.lu,cree:c.cree_le,quand:ilYa(c.cree_le)}; }
+function contactValable(c){ return String(c.telephone||"").replace(/\D/g,"").length>=6||!!c.email; }
+
+/* ---------- Chargement de toutes les données du compte ----------
+   Chaque partie (pages, commandes…) s'affiche dès qu'elle arrive. Une partie qui échoue ou qui traîne
+   ne bloque plus les autres, et n'est jamais montrée comme « vide » : on garde ce qu'on avait. */
+var _numChargement=0;
 async function chargerTout(){
-  var P=window.Pageo;
-  /* La demande des modèles part tout de suite, en même temps que les autres (avant : à la toute fin, une fois le reste chargé) */
+  var P=window.Pageo, num=++_numChargement;
   var pModeles=P.sb.from("modeles").select("*").order("ordre").then(function(r){ return r; },function(){ return {data:[]}; });
   var p=await P.monProfil(); if(!p) return false;
-  USER.id=p.id; USER.prenom=p.prenom; USER.nom=p.nom; USER.email=p.email; USER.pays=p.pays||"BF"; USER.tel=p.telephone||""; USER.recep=p.receptionniste||"";
+  USER.id=p.id; USER.prenom=p.prenom||""; USER.nom=p.nom||""; USER.email=p.email||""; USER.pays=p.pays||"BF"; USER.tel=p.telephone||""; USER.recep=p.receptionniste||"";
   USER.photo=p.photo_url||""; USER.code=p.code; USER.chariow=p.lien_chariow||""; USER.admin=p.role==="proprietaire"; USER.plan=p.plan;
   USER.expire=p.expire_le?new Date(p.expire_le).getTime():0; USER.badge=p.badge!==false; USER.creeLe=p.cree_le;
-  /* Après lecture du profil, les requêtes indépendantes partent ensemble :
-     réglages, lien de paiement, pages, contacts, filleuls et commissions. */
-  var resultats=await Promise.all([
-    P.reglages(), P.lienPaiementPourMoi(), P.mesPages(), P.contacts(), P.mesFilleuls(), P.mesCommissions()
-  ]);
-  var r=resultats[0]||{};
-  REGLAGES.paiement=r.lien_paiement||""; REGLAGES.affilie=r.lien_affiliation||""; REGLAGES.retrait=r.lien_retrait||""; REGLAGES.video=r.video_pub||""; REGLAGES.support=r.whatsapp_support||"";
-  REGLAGES.prix=+r.prix_premium||5000; REGLAGES.commission=+r.commission||30; FILTRE_ACTIF=r.filtre_mots!=="non";
-  REGLAGES.badgeTexte=r.badge_texte||""; REGLAGES.signalement=r.signalement||"gratuit"; REGLAGES.groupe=r.lien_groupe||""; REGLAGES.groupeTexte=r.texte_groupe||""; REGLAGES._charge=true; LIMITE_GRATUIT=+r.limite_gratuit||3; LIMITE_CONTACTS=+r.limite_contacts_gratuit||100; REGLAGES.suppGratuit=r.suppression_gratuit!=="non";
-  USER.parrainChariow=resultats[1]||"";
-  /* Pages essentielles : on prépare le tableau de bord sans attendre le gros historique des statistiques. */
-  var pages=resultats[2]||[], ids=pages.map(function(x){ return x.id; });
-  var liste=pages.map(function(x){
-    var o={id:x.id,titre:x.titre,type:x.type,slug:x.slug,mode:x.mode,contenu:x.contenu,html:x.html,redirection:x.redirection,brouillon:x.statut==="brouillon",pause:x.statut==="pause",suspendue:x.statut==="suspendue",supprimee:x.statut==="supprimee",supprimeLe:x.supprime_le?new Date(x.supprime_le):null,jour:indexJour(x.publie_le)+1,publie:new Date(x.publie_le),couleur:"",s:{}};
-    CLES.forEach(function(k){ o.s[k]=new Array(NJ).fill(0); });
-    o.pays={}; o.sources={};
-    return o;
-  });
-  var parId={}; liste.forEach(function(o){ parId[o.id]=o; });
-  viderEt(PAGES,liste);
-  /* Chargement différé : le tableau de bord peut s'ouvrir avant l'historique annuel. */
-  if(ids.length){
-    P.stats(ids,iso(JOURS[0]),iso(JOURS[NJ-1])).then(function(st){
-      var parIdStats={}; PAGES.forEach(function(o){ parIdStats[o.id]=o; });
-      (st||[]).forEach(function(l){ var o=parIdStats[l.page_id]; if(!o) return; var i=indexJour(l.jour+"T12:00:00");
-        CLES.forEach(function(k){ o.s[k][i]+=(l[k==="clic"?"clics":k]||0); });
-        Object.keys(l.pays||{}).forEach(function(c){ o.pays[c]=(o.pays[c]||0)+l.pays[c]; });
-        Object.keys(l.sources||{}).forEach(function(c){ o.sources[c]=(o.sources[c]||0)+l.sources[c]; });
-      });
-      if(location.hash==="#tableau"&&typeof tableau==="function") tableau();
-    }).catch(function(e){ console.warn("Statistiques différées non chargées",e); });
-  }
-  /* commandes et inscrits */
-  var cs=resultats[3]||[];
-  viderEt(CONTACTS,cs.filter(function(c){ return String(c.telephone||"").replace(/\D/g,"").length>=6||!!c.email; }).map(function(c){ return {id:c.id,nom:c.nom,pays:c.pays||"BF",tel:c.telephone,ville:c.ville||"",zone:c.zone||"",adresse:c.adresse||"",email:c.email||"",message:c.message||"",page:parId[c.page_id]||{titre:(c.pages&&c.pages.titre)||"Page"},type:c.type==="commande"?"Commande":"Inscrit",statut:c.type==="commande"?STATUT_DE[c.statut]||"Non confirmée":undefined,rejoint:c.statut==="rejoint",qte:c.quantite,produit:c.produit,montant:c.montant!=null?+c.montant:null,devise:c.devise||"FCFA",canal:c.canal||"formulaire",relanceLe:c.relance_le||null,relanceEtape:+(c.relance_etape||0),converti:!!c.converti,lu:c.lu,cree:c.cree_le,quand:ilYa(c.cree_le)}; }));
-  /* filleuls */
-  var fs=resultats[4]||[];
-  viderEt(FILLEULS,fs.map(function(f){ var der=f.derniere_activite?new Date(f.derniere_activite+"T12:00:00"):null; return {id:f.id,nom:(f.prenom+" "+f.nom).trim(),pays:f.pays||"BF",plan:f.plan==="premium"?"Premium":"Gratuit",actif:!!der&&(Date.now()-der)<14*86400000,der:der?ilYa(der):"jamais",pages:f.pages||0,tel:pays(f.pays||"BF")[1]+" "+(f.telephone||"")}; }));
-  USER.commissions=resultats[5]||[];
-  /* Les modèles ne sont pas nécessaires à l'ouverture du tableau de bord : ils arrivent en arrière-plan. */
+  var parts={
+    "tes réglages":[P.reglages(),function(r){
+      REGLAGES.paiement=r.lien_paiement||""; REGLAGES.affilie=r.lien_affiliation||""; REGLAGES.retrait=r.lien_retrait||""; REGLAGES.video=r.video_pub||""; REGLAGES.support=r.whatsapp_support||"";
+      REGLAGES.prix=+r.prix_premium||5000; REGLAGES.commission=+r.commission||30; FILTRE_ACTIF=r.filtre_mots!=="non";
+      REGLAGES.badgeTexte=r.badge_texte||""; REGLAGES.signalement=r.signalement||"gratuit"; REGLAGES.groupe=r.lien_groupe||""; REGLAGES.groupeTexte=r.texte_groupe||""; REGLAGES._charge=true; LIMITE_GRATUIT=+r.limite_gratuit||3; LIMITE_CONTACTS=+r.limite_contacts_gratuit||100; REGLAGES.suppGratuit=r.suppression_gratuit!=="non"; }],
+    "ton lien de paiement":[P.lienPaiementPourMoi(),function(x){ USER.parrainChariow=x||""; }],
+    "tes pages":[P.mesPages(),function(pages){ appliquerPages(pages||[]); }],
+    "tes commandes et inscrits":[P.contacts(),function(cs){
+      viderEt(CONTACTS,(cs||[]).filter(contactValable).map(versContact));
+      if((cs||[]).length>=300) P.contactsSuite().then(function(l){ if(num!==_numChargement) return; var vus={}; CONTACTS.forEach(function(c){ vus[c.id]=1; }); l.filter(contactValable).forEach(function(c){ if(!vus[c.id]) CONTACTS.push(versContact(c)); }); appliquerPlan(); rafraichirEcran(); })
+        .catch(function(e){ console.warn("Anciens contacts non chargés",e); if(num===_numChargement){ ETAT_DONNEES.rate.push("tes anciennes commandes"); bandeauDonnees(); } }); }],
+    "tes filleuls":[P.mesFilleuls(),function(fs){ viderEt(FILLEULS,(fs||[]).map(function(f){ var der=f.derniere_activite?new Date(f.derniere_activite+"T12:00:00"):null; return {id:f.id,nom:(f.prenom+" "+f.nom).trim(),pays:f.pays||"BF",plan:f.plan==="premium"?"Premium":"Gratuit",actif:!!der&&(Date.now()-der)<14*86400000,der:der?ilYa(der):"jamais",pages:f.pages||0,tel:pays(f.pays||"BF")[1]+" "+(f.telephone||"")}; })); }],
+    "tes commissions":[P.mesCommissions(),function(x){ USER.commissions=x||[]; }]
+  };
+  var noms=Object.keys(parts), ouvert=false; ETAT_DONNEES={attente:noms.slice(),rate:[]}; var etat=ETAT_DONNEES;
+  function fini(n){ etat.attente.splice(etat.attente.indexOf(n),1); if(!ouvert||num!==_numChargement) return;
+    bandeauDonnees(); if(!etat.rate.length||etat.rate.indexOf(n)<0){ appliquerLiens(); appliquerPlan(); rendreNotifs(); rafraichirEcran(); if(n==="tes pages") chargerHtmlPages(); } }
+  var tout=Promise.all(noms.map(function(n){ return parts[n][0].then(function(v){ if(num===_numChargement) parts[n][1](v); },function(e){ console.warn("Non chargé : "+n,e); etat.rate.push(n); }).then(function(){ fini(n); }); }));
+  /* On attend un peu que tout soit là ; ensuite l'espace s'ouvre avec ce qui est arrivé et le reste s'ajoute tout seul */
+  await Promise.race([tout,new Promise(function(z){ setTimeout(z,4000); })]);
+  ouvert=true; bandeauDonnees();
   pModeles.then(function(ms){ (ms.data||[]).forEach(function(m){ if(!MODELES.some(function(x){ return x.id===m.id; })) MODELES.push({id:m.id,nom:m.nom,type:m.type,desc:m.descr||"",visible:m.visible,theme:{},blocs:[],contenu:m.contenu}); }); }).catch(function(){});
   return true;
 }
+function appliquerPages(pages){
+  var P=window.Pageo, avant={}; PAGES.forEach(function(o){ avant[o.id]=o; });
+  var liste=pages.map(function(x){
+    var o={id:x.id,titre:x.titre,type:x.type,slug:x.slug,mode:x.mode,contenu:x.contenu,html:x.html,redirection:x.redirection,brouillon:x.statut==="brouillon",pause:x.statut==="pause",suspendue:x.statut==="suspendue",supprimee:x.statut==="supprimee",supprimeLe:x.supprime_le?new Date(x.supprime_le):null,jour:indexJour(x.publie_le)+1,publie:new Date(x.publie_le),couleur:"",s:{}};
+    var v=avant[x.id]; CLES.forEach(function(k){ o.s[k]=v&&v.s?v.s[k]:new Array(NJ).fill(0); }); o.pays=v&&v.pays||{}; o.sources=v&&v.sources||{};
+    return o; });
+  viderEt(PAGES,liste);
+  CONTACTS.forEach(function(c){ var q=PAGES.filter(function(o){ return o.id===(c.pageId||c.page.id); })[0]; if(q) c.page=q; });
+  /* Les chiffres (visites, clics…) arrivent juste après */
+  var ids=liste.map(function(o){ return o.id; }); if(!ids.length){ document.documentElement.classList.remove("chiffres-attente"); return; }
+  document.documentElement.classList.add("chiffres-attente");
+  P.stats(ids,iso(JOURS[0]),iso(JOURS[NJ-1])).then(function(st){
+    var parId={}; PAGES.forEach(function(o){ parId[o.id]=o; CLES.forEach(function(k){ o.s[k]=new Array(NJ).fill(0); }); o.pays={}; o.sources={}; });
+    st.forEach(function(l){ var o=parId[l.page_id]; if(!o) return; var i=indexJour(l.jour+"T12:00:00");
+      CLES.forEach(function(k){ o.s[k][i]+=(l[k==="clic"?"clics":k]||0); });
+      Object.keys(l.pays||{}).forEach(function(c){ o.pays[c]=(o.pays[c]||0)+l.pays[c]; });
+      Object.keys(l.sources||{}).forEach(function(c){ o.sources[c]=(o.sources[c]||0)+l.sources[c]; }); });
+  }).catch(function(e){ console.warn("Statistiques non chargées",e); ETAT_DONNEES.rate.push("tes statistiques"); bandeauDonnees(); })
+    .then(function(){ document.documentElement.classList.remove("chiffres-attente"); rafraichirEcran(); });
+}
 async function demarrerReel(){
-  var s=await window.Pageo.sb.auth.getSession();
+  var lu=await lireSession();
   var h=(location.hash||"#accueil").slice(1);
   if(/type=recovery/.test(h)){ location.hash="#nouveau-mdp"; return; }
   if(/access_token|type=signup|error_description/.test(h)){ var errUrl=/error_description=([^&]+)/.exec(h); if(errUrl) toast("Lien expiré ou déjà utilisé. Demande un nouveau lien."); h="tableau"; history.replaceState(null,"",location.pathname+"#tableau"); }
   if(h==="nouveau-mdp"||h==="recuperation"){ route(); return; }
-  if(!s.data.session){
-    /* Visiteur non connecté : on charge quand même la vidéo publicitaire et les liens publics */
-    try{ var rg=await window.Pageo.reglages(); REGLAGES._charge=true; REGLAGES.badgeTexte=rg.badge_texte||""; REGLAGES.video=rg.video_pub||""; REGLAGES.support=rg.whatsapp_support||""; REGLAGES.prix=+rg.prix_premium||REGLAGES.prix; initPubs(); }catch(e){}
-    if(h&&h!=="accueil"&&h!=="inscription"&&h!=="connexion") location.hash="#connexion"; else route(); return; }
-  try{ await chargerTout(); }catch(e){ console.error(e); toast(msgErreur(e)); }
+  if(lu.souci){ ecranSouci(lu.souci); return; }
+  if(!lu.session){
+    /* Visiteur non connecté : la page s'affiche tout de suite, la vidéo et les liens publics arrivent ensuite */
+    if(h&&h!=="accueil"&&h!=="inscription"&&h!=="connexion") location.hash="#connexion"; else route();
+    window.Pageo.reglages().then(function(rg){ if(USER.id) return; REGLAGES._charge=true; REGLAGES.badgeTexte=rg.badge_texte||""; REGLAGES.video=rg.video_pub||""; REGLAGES.support=rg.whatsapp_support||""; REGLAGES.prix=+rg.prix_premium||REGLAGES.prix; initPubs(); }).catch(function(){});
+    return; }
+  try{ if(!await chargerTout()) throw new Error("Failed to fetch"); }catch(e){ console.error(e); ecranSouci(e); return; }
   majProfilHaut(); appliquerLiens(); appliquerPlan(); rendreNotifs(); reconstruireMenus(); initPubs();
   if(h==="accueil"||h==="connexion"||h==="inscription"||!h) location.hash="#tableau"; else route();
   ecouter();
 }
+/* Le compte n'a pas pu s'ouvrir : on le dit, et on peut réessayer sans retaper son mot de passe */
+function ecranSouci(e){
+  var z=$("ecran-souci"); if(z) z.remove(); var absent=e&&e.code==="PGRST116";
+  document.body.insertAdjacentHTML("beforeend",'<div id="ecran-souci" role="alert"><div class="es-b"><div class="es-i">'+(absent?"🙋":"📡")+'</div><h1>'+(absent?"Ton compte n’est pas complet":"Ton espace n’a pas pu s’ouvrir")+'</h1><p>'+(absent?"Ton profil n’a pas été trouvé. Écris-nous, nous réglons ça pour toi.":"Internet est trop faible en ce moment. <b>Tes pages et tes commandes sont bien enregistrées.</b>")+'</p>'+
+    '<button type="button" class="btn btn-pri" data-recharger>🔄 Réessayer</button><button type="button" class="btn-lien" data-souci-reco>Me connecter avec un autre compte</button>'+(absent?'<a href="#" class="btn-lien" data-aide-connexion>Aide sur WhatsApp</a>':'')+'</div></div>');
+}
+var _recharge=false;
+async function recharger(){ if(_recharge) return;
+  /* Rien n'est encore ouvert : on repart de zéro (plus rapide que d'attendre les anciennes demandes) */
+  if(!USER.id){ if(navigator.onLine===false){ toast("Pas d’Internet pour le moment. Active tes données ou le Wi-Fi."); return; } _recharge=true; ecranOuverture(true); location.reload(); return; }
+  _recharge=true; var z=$("ecran-souci"); if(z) z.remove(); ETAT_DONNEES={attente:["tes données"],rate:[]}; bandeauDonnees();
+  try{ await demarrerReel(); }finally{ _recharge=false; } }
+document.addEventListener("click",function(e){ var t=e.target; if(!t.closest) return; if(t.closest("[data-recharger]")){ e.preventDefault(); recharger(); return; }
+  if(t.closest("[data-souci-reco]")){ e.preventDefault(); oublierSession(); location.hash="#connexion"; location.reload(); } });
+window.addEventListener("online",function(){ if($("ecran-souci")||ETAT_DONNEES.rate.length) recharger(); });
+function oublierSession(){ try{ Object.keys(localStorage).forEach(function(k){ if(/^sb-.+-auth-token$/.test(k)) localStorage.removeItem(k); }); }catch(e){} }
 function reconstruireMenus(){
-  $("nav-lat").innerHTML=NAV.map(function(n,i){ if(n[0]==="admin"&&!USER.admin) return ""; return (i===4?'<div class="nav-sep">Mon compte</div>':i===6&&USER.admin?'<div class="nav-sep">Propriétaire</div>':'')+lienNav(n); }).join("");
-  $("nav-haut").innerHTML=NAV.filter(function(n){ return n[0]!=="admin"||USER.admin; }).map(function(n){ return '<a class="nav" href="#'+n[0]+'" data-sec="'+n[0]+'">'+svg(n[0])+{tableau:"Tableau de bord",pages:"Mes pages",commandes:"Commandes",affiliation:"Affiliation",domaine:"Domaine",abonnement:"Abonnement",admin:"Admin"}[n[0]]+'</a>'; }).join("");
+  $("nav-lat").innerHTML=NAV.map(function(n,i){ if(n[0]==="admin"&&!USER.admin) return ""; return (n[0]==="domaine"?'<div class="nav-sep">Mon compte</div>':n[0]==="admin"&&USER.admin?'<div class="nav-sep">Propriétaire</div>':'')+lienNav(n); }).join("");
+  $("nav-haut").innerHTML=NAV.filter(function(n){ return n[0]!=="admin"||USER.admin; }).map(function(n){ return '<a class="nav" href="#'+n[0]+'" data-sec="'+n[0]+'">'+svg(n[0])+{tableau:"Tableau de bord",pages:"Mes pages",commandes:"Commandes",boutique:"Ma boutique",affiliation:"Affiliation",domaine:"Domaine",abonnement:"Abonnement",admin:"Admin"}[n[0]]+'</a>'; }).join("");
   $("plus-f").innerHTML=NAV.slice(3).filter(function(n){ return n[0]!=="admin"||USER.admin; }).map(function(n){ return lienNav(n); }).join("")+'<a class="nav" href="#profil">👤 Mon profil</a>';
 }
 
 /* ---------- Commandes en direct + notification ---------- */
+var _ecoute=false;
 function ecouter(){
+  if(_ecoute) return; _ecoute=true; /* une seule écoute, même après « Réessayer » */
   window.Pageo.ecouterCommandes(function(c){
     if(c.proprietaire!==USER.id) return;
     if(String(c.telephone||"").replace(/\D/g,"").length<6&&!c.email) return; /* jamais de notification sans numéro */
-    var o={id:c.id,nom:c.nom,pays:c.pays||"BF",tel:c.telephone,ville:c.ville||"",zone:c.zone||"",page:PAGES.filter(function(p){ return p.id===c.page_id; })[0]||{titre:"Page"},type:c.type==="commande"?"Commande":"Inscrit",statut:c.type==="commande"?"Non confirmée":undefined,qte:c.quantite,produit:c.produit,montant:c.montant!=null?+c.montant:null,devise:c.devise||"FCFA",canal:c.canal||"formulaire",relanceLe:c.relance_le||null,relanceEtape:+(c.relance_etape||0),converti:!!c.converti,lu:false,cree:c.cree_le||new Date().toISOString(),quand:"à l’instant"};
+    var o={id:c.id,nom:c.nom,pays:c.pays||"BF",tel:c.telephone,ville:c.ville||"",zone:c.zone||"",page:PAGES.filter(function(p){ return p.id===c.page_id; })[0]||{titre:"Page"},type:c.type==="commande"?"Commande":"Inscrit",statut:c.type==="commande"?"Non confirmée":undefined,qte:c.quantite,produit:c.produit,montant:c.montant!=null?+c.montant:null,devise:c.devise||"FCFA",canal:c.canal||"formulaire",relanceLe:c.relance_le||null,relanceEtape:+(c.relance_etape||0),converti:!!c.converti,articles:c.articles||null,livraison:c.livraison!=null?+c.livraison:null,reference:c.reference||"",lu:false,cree:c.cree_le||new Date().toISOString(),quand:"à l’instant"};
     CONTACTS.unshift(o); rendreNotifs();
     var titre=o.type==="Commande"?"🛒 Nouvelle commande":"👥 Nouvel inscrit", corps=o.nom+" · "+o.page.titre;
     toast(titre+" de "+o.nom);
@@ -3000,23 +3160,32 @@ if(REEL){
     $("i-err").textContent="Création du compte…";
     try{
       var d=await P.inscrire({prenom:pr,nom:no,email:$("i-email").value.trim(),pays:paysIns()[2],telephone:$("i-tel").value.replace(/\D/g,""),motDePasse:$("i-mdp").value});
-      if(d.session){ $("i-err").textContent=""; demarrerReel(); }
-      else { $("i-err").textContent=""; ouvrirModale('<div style="text-align:center"><div style="font-size:46px">📩</div><h2 style="font-size:21px;margin:8px 0">Vérifie ta boîte e-mail</h2><p class="aide" style="font-size:15px">Nous t’avons envoyé un lien de confirmation à <b>'+esc($("i-email").value.trim())+'</b>. Clique dessus pour activer ton compte, puis connecte-toi.</p></div>'); location.hash="#connexion"; }
-    }catch(err){ $("i-err").textContent=msgErreur(err); }
+      if(d.session){ $("i-err").textContent=""; ecranOuverture(true); await demarrerReel(); }
+      else if(d.user&&d.user.identities&&!d.user.identities.length) throw new Error("User already registered");
+      else { $("i-err").textContent=""; ouvrirModale('<div style="text-align:center"><div style="font-size:46px">📩</div><h2 style="font-size:21px;margin:8px 0">Vérifie ta boîte e-mail</h2><p class="aide" style="font-size:15px">Nous t’avons envoyé un lien de confirmation à <b>'+esc($("i-email").value.trim())+'</b>. Clique dessus pour activer ton compte, puis connecte-toi. Regarde aussi dans les <b>spams</b>.</p><button type="button" class="btn btn-sec" data-renvoyer-conf="'+esc($("i-email").value.trim())+'">Je n’ai rien reçu : renvoyer l’e-mail</button></div>'); $("c-id").value=$("i-email").value.trim(); location.hash="#connexion"; }
+    }catch(err){
+      /* Le compte existe déjà (souvent : la 1re tentative avait réussi mais la réponse s'est perdue) → on essaie de le connecter directement */
+      if(/already registered|already been registered|user already exists|failed to fetch|DELAI_DEPASSE/i.test(String(err&&err.message))){
+        try{ ecranOuverture(true); await P.connecter($("i-email").value,$("i-mdp").value); $("i-err").textContent=""; await demarrerReel(); return; }catch(e2){ ecranOuverture(false); } }
+      $("i-err").textContent=msgErreur(err); }
     finally{ if(btI){ btI.disabled=false; btI.textContent=btI.dataset.txt; } }
   },true);
   /* Connexion */
   document.addEventListener("submit",async function(e){
     if(e.target.id!=="f-con") return; bloquer(e);
     var btC=$("f-con").querySelector("[type=submit],button:not([type=button])"); if(btC&&btC.disabled) return; if(btC){ btC.disabled=true; btC.dataset.txt=btC.dataset.txt||btC.textContent; btC.textContent="Connexion…"; }
-    $("c-err").textContent="Connexion…";
-    try{ await P.connecter($("c-id").value.trim(),$("c-mdp").value); $("c-err").textContent=""; demarrerReel(); }
-    catch(err){ $("c-err").textContent=msgErreur(err); }
+    try{
+      var mail=$("c-id").value.trim(); if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(mail)) throw new Error("EMAIL_ATTENDU"); if(!$("c-mdp").value) throw new Error("MDP_ATTENDU");
+      $("c-err").textContent=""; ecranOuverture(true); await P.connecter(mail,$("c-mdp").value); await demarrerReel(); }
+    catch(err){ ecranOuverture(false); $("c-err").textContent=msgErreur(err);
+      if(/email not confirmed/i.test(String(err&&err.message))) $("c-err").insertAdjacentHTML("beforeend",'<br><button type="button" class="btn-lien" data-renvoyer-conf="'+esc(mail)+'">📩 Renvoyer l’e-mail de confirmation</button>'); }
     finally{ if(btC){ btC.disabled=false; btC.textContent=btC.dataset.txt; } }
   },true);
+  document.addEventListener("click",async function(e){ var r=e.target.closest&&e.target.closest("[data-renvoyer-conf]"); if(!r) return; bloquer(e); if(r.disabled) return; r.disabled=true; var avant=r.textContent; r.textContent="Envoi…";
+    try{ var x=await P.renvoyerConfirmation(r.dataset.renvoyerConf); if(x.error) throw x.error; r.textContent="✅ E-mail renvoyé"; }catch(err){ toast(msgErreur(err)); r.disabled=false; r.textContent=avant; } },true);
   document.addEventListener("click",async function(e){
     var t=e.target;
-    if(t.closest("#btn-deconnexion,#p-deco")){ bloquer(e); await P.deconnecter(); location.reload(); return; }
+    if(t.closest("#btn-deconnexion,#p-deco")){ bloquer(e); try{ await P.deconnecter(); }catch(x){} oublierSession(); location.hash="#accueil"; location.reload(); return; }
     if(t.closest("#p-enr")){ bloquer(e); var ch={prenom:$("p-prenom").value.trim(),nom:$("p-nom").value.trim(),receptionniste:$("p-recep").value.trim()}; var r=await P.majProfil(ch); if(r.error) return toast("Erreur : "+r.error.message); USER.prenom=ch.prenom; USER.nom=ch.nom; USER.recep=ch.receptionniste; majProfilHaut(); toast("Profil enregistré ✅"); return; }
     if(t.closest("#p-mdp-ok")){ bloquer(e); var a=$("p-mdp").value, b2=$("p-mdp2").value; if(a.length<8||!/\d/.test(a)) return toast("Au moins 8 caractères, avec un chiffre."); if(a!==b2) return toast("Les deux mots de passe ne sont pas identiques."); var r2=await P.changerMotDePasse(a); toast(r2.error?"Erreur : "+r2.error.message:"Mot de passe changé ✅"); $("p-mdp").value=$("p-mdp2").value=""; return; }
     if(t.closest("#enr-chariow")){ bloquer(e); var v=$("lien-chariow").value.trim(); if(v&&!/^https:\/\//i.test(v)) return toast("Le lien doit commencer par https://"); var r3=await P.majProfil({lien_chariow:v||null}); if(r3.error) return toast("Erreur : "+r3.error.message); USER.chariow=v; affiliation(); toast(v?"Lien d’affiliation enregistré ✅":"Lien retiré"); return; }
@@ -3233,6 +3402,7 @@ async function afficherPagePublique(){
   window.PAGEO_PUBLIC={id:page.id,type:page.type,code:PUBLIC.code,premium:!!page.premium,badge:page.badge!==false,url:P.url,cle:P.cle};
   try{ var rgp=await Promise.race([P.reglages(),new Promise(function(r){ setTimeout(function(){ r({}); },2500); })]); REGLAGES.badgeTexte=rgp.badge_texte||""; REGLAGES.signalement=rgp.signalement||"gratuit"; }catch(e){}
   if(page.bloquee){ document.body.innerHTML='<div style="font-family:system-ui,sans-serif;text-align:center;padding:80px 22px;max-width:520px;margin:0 auto"><div style="font-size:46px">⏳</div><h1 style="font-size:22px;margin:10px 0">Page momentanément indisponible</h1><p style="color:#555;line-height:1.5">Cette page n’est pas disponible pour le moment. Reviens un peu plus tard.</p></div>'; return; }
+  if(page.type==="boutique") return afficherBoutique(page,P);
   if(page.mode==="html"){ var h=page.html||"";
     var cfg={url:P.url,cle:P.cle,id:page.id,red:page.redirection||"",type:page.type,avis:!!(page.contenu&&page.contenu.avis),badge:badgeVisible(page.contenu&&page.contenu.badge)?badgePageo(page.contenu&&page.contenu.badge,false,PUBLIC.code,true):""};
     if(envoiVisite) await Promise.race([envoiVisite,new Promise(function(r){ setTimeout(r,1500); })]);
@@ -3268,10 +3438,11 @@ async function afficherPagePublique(){
   pg.addEventListener("play",function(e){ if(e.target&&e.target.tagName==="VIDEO"&&unJour("pageo-lect-"+page.id+"-"+(e.target.currentSrc||e.target.src||""))){ P.compter(page.id,"vues"); } },true);
   if($("pub-signaler")) $("pub-signaler").addEventListener("click",function(e){ e.preventDefault(); fenetreSouci(page); });
   pg.addEventListener("submit",async function(e){
-    e.preventDefault(); var f=e.target, b=parId[f.closest("[data-b]").dataset.b], cmd=b.t==="commande"||b.t==="catalogue"||(b.t==="video"&&b.c.vendre==="oui");
+    e.preventDefault(); var f=e.target, b=parId[f.closest("[data-b]").dataset.b], cmd=b.t==="commande"||b.t==="catalogue"||(b.t==="video"&&b.c.vendre==="oui")||(b.t==="bouton"&&b.c.formType==="commande");
     var tel=f.tel?f.tel.value.replace(/\D/g,""):"", pz=f.pays?f.pays.value:pc, ind=pays(pz)[1];
     var d={nom:(f.nom&&f.nom.value||"").trim(),telephone:tel?ind+" "+tel:"",email:f.email?f.email.value.trim():null,pays:pz,ville:f.ville?f.ville.value.trim():null,zone:f.zone?f.zone.value.trim():null,adresse:f.adresse?f.adresse.value.trim():null,produit:f.produit?f.produit.value:null,quantite:f.quantite?+f.quantite.value||1:null,message:f.message?f.message.value.trim():null};
     if(cmd){ d.montant=f.montant&&+f.montant.value?+f.montant.value:(d.produit&&prixDe(d.produit)?prixDe(d.produit)*(d.quantite||1):null); d.devise=b.c.monnaie||devisePrix(d.produit)||"FCFA"; }
+    if(cmd&&b.t==="bouton"&&!d.produit) d.produit=page.titre; /* bouton sans liste de produits : on note de quelle page vient la commande */
     if(cmd&&String(d.telephone||"").replace(/\D/g,"").length<8){ if(f.tel){ f.tel.setCustomValidity("Indique ton numéro pour que le vendeur puisse te livrer."); f.tel.reportValidity(); f.tel.oninput=function(){ f.tel.setCustomValidity(""); }; } return; }
     if(!f.checkValidity()){ f.reportValidity(); return; }
     if(!d.nom&&!d.telephone&&!d.email){ return; }
@@ -3281,9 +3452,15 @@ async function afficherPagePublique(){
     var cleD="pg1-env-"+page.id+"-"+((d.telephone||"").replace(/\D/g,"")||d.email||d.nom)+(cmd?"-"+new Date().toISOString().slice(0,10):""), deja=false; try{ deja=!!localStorage.getItem(cleD); }catch(x){}
     var r=deja?{error:null}:await P.envoyerFormulaire2(page.id,cmd?"commande":"inscrit",d);
     if(!r.error&&!deja){ try{ localStorage.setItem(cleD,"1"); }catch(x){} try{ if(window.pageoPixel) window.pageoPixel(cmd?"Purchase":"Lead",d); }catch(x){} }
-    if(r.error){ if(/LIMITE_MOIS/.test(r.error.message)){ f.outerHTML='<div style="text-align:center;padding:10px"><p style="font-weight:700;margin:0 0 10px">Les commandes en ligne sont momentanément fermées sur cette page.</p>'+(b.c.numero?'<a class="bt" style="background:#22C55E;color:#fff" href="https://wa.me/'+String(b.c.numero).replace(/\D/g,"")+'">💬 Contacter le vendeur sur WhatsApp</a>':'')+'</div>'; return; } if(bt){ bt.disabled=false; bt.textContent=b.c.bouton||"Commander"; } alert("Erreur, réessaie : "+r.error.message); return; }
+    if(r.error){ if(/LIMITE_MOIS/.test(r.error.message)){ f.outerHTML='<div style="text-align:center;padding:10px"><p style="font-weight:700;margin:0 0 10px">Les commandes en ligne sont momentanément fermées sur cette page.</p>'+(b.c.numero?'<a class="bt" style="background:#22C55E;color:#fff" href="https://wa.me/'+String(b.c.numero).replace(/\D/g,"")+'">💬 Contacter le vendeur sur WhatsApp</a>':'')+'</div>'; return; } if(bt){ bt.disabled=false; bt.textContent=b.c.bouton||b.c.formBouton||"Commander"; } alert("Erreur, réessaie : "+r.error.message); return; }
     var red=b.c.redirection&&!/…$/.test(b.c.redirection)?b.c.redirection:"";
     var dansFB=/FBAN|FBAV|FB_IAB|FBIOS|Instagram/i.test(navigator.userAgent||"");
+    /* Bouton WhatsApp avec formulaire, sans lien de groupe : la personne est enregistrée, puis la discussion s'ouvre */
+    var numB=b.t==="bouton"?String(b.c.numero||"").replace(/\D/g,""):"", ouvrirWa=function(u){ setTimeout(function(){ location.href=u; },1500); };
+    if(!cmd&&b.t==="bouton"&&!/^https?:\/\//i.test(b.c.redirection||"")){
+      var tb=(b.c.message||"Bonjour, je viens de ta page « "+page.titre+" ».")+(d.nom?"\n• Nom : "+d.nom:"")+(d.telephone?"\n• Téléphone : "+d.telephone:"")+(d.ville?"\n• Ville : "+d.ville:"")+(d.message?"\n• Message : "+d.message:""), uB="https://wa.me/"+numB+"?text="+encodeURIComponent(tb), okB=numB&&!dansFB;
+      f.outerHTML='<div class="cmd-ok"><div class="cmd-ok-ic">✅</div><p class="cmd-ok-t">'+esc(b.c.merci||"C’est noté, merci !")+'</p>'+(okB?'<p class="cmd-ok-s">On t’emmène sur WhatsApp…</p><a class="cmd-ok-envoi" href="'+esc(uB)+'">💬 Continuer sur WhatsApp</a>':'<p class="cmd-ok-s">📲 On te contacte très vite'+(d.telephone?' au <b>'+esc(d.telephone)+'</b>':'')+'.</p>')+'</div>';
+      if(okB) ouvrirWa(uB); return; }
     if(!cmd){ var grp=/chat\.whatsapp|t\.me|telegram|facebook\.com\/groups/i.test(b.c.redirection||""), redI=/^https?:\/\//i.test(b.c.redirection||"")?b.c.redirection:"";
       /* Dans le navigateur de Facebook, on n'ouvre pas une application (WhatsApp, Telegram) : le vendeur recontacte la personne */
       var appRed=/chat\.whatsapp|wa\.me|t\.me|telegram/i.test(redI); if(dansFB&&appRed){ f.outerHTML='<div class="cmd-ok"><div class="cmd-ok-ic">🎉</div><p class="cmd-ok-t">'+(deja?"Tu es déjà inscrit(e) !":"Ton inscription est validée avec succès !")+'</p><p class="cmd-ok-s">📲 On va te contacter très vite sur WhatsApp'+(d.telephone?' au <b>'+esc(d.telephone)+'</b>':'')+' pour rejoindre le groupe.</p></div>'; redI=""; }
@@ -3300,7 +3477,7 @@ async function afficherPagePublique(){
       if(versWa){ /* Option WhatsApp : la commande est enregistrée, puis le client l'envoie au vendeur d'un toucher */
         f.outerHTML='<div class="cmd-ok"><div class="cmd-ok-ic">✅</div><p class="cmd-ok-t">Félicitations'+(prenom?" "+esc(prenom):"")+' ! Ta commande a été enregistrée avec succès.</p>'+recap+mot+
           '<p class="cmd-ok-s"><b>Dernière étape :</b> touche le bouton pour envoyer ta commande au vendeur sur WhatsApp.</p>'+
-          '<a class="cmd-ok-envoi" href="https://wa.me/'+numV+'?text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">💬 Envoyer ma commande sur WhatsApp</a></div>'; }
+          '<a class="cmd-ok-envoi" href="https://wa.me/'+numV+'?text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">💬 Envoyer ma commande sur WhatsApp</a></div>'; if(b.t==="bouton") ouvrirWa("https://wa.me/"+numV+"?text="+encodeURIComponent(txt)); }
       else { /* Option Pagéo seulement : le vendeur recontacte le client */
         f.outerHTML='<div class="cmd-ok"><div class="cmd-ok-ic">🎉</div><p class="cmd-ok-t">Félicitations'+(prenom?" "+esc(prenom):"")+' ! Ta commande a été enregistrée avec succès.</p>'+recap+mot+
           '<p class="cmd-ok-s">📞 Le vendeur va te contacter'+(d.telephone?' au <b>'+esc(d.telephone)+'</b>':'')+' pour valider ta commande et organiser la livraison.</p></div>'; }
@@ -3473,6 +3650,9 @@ document.addEventListener("click",function(e){ var a=e.target.closest&&e.target.
 /* ---------- Messages d'erreur clairs ---------- */
 function msgErreur(err){
   var m=String(err&&(err.message||err.error_description||err)||"");
+  if(/PAGE_SUSPENDUE/.test(m)) return "Cette page a été suspendue par Pagéo. Écris au support pour la remettre en ligne.";
+  if(m==="EMAIL_ATTENDU") return "Écris ton adresse e-mail (pas ton numéro), par exemple awa@gmail.com.";
+  if(m==="MDP_ATTENDU") return "Écris ton mot de passe.";
   if(/failed to fetch|networkerror|load failed|fetch/i.test(m)) return "Impossible de joindre le serveur. Vérifie ta connexion Internet. Si le problème continue, préviens le support.";
   if(/invalid login credentials/i.test(m)) return "E-mail ou mot de passe incorrect. Si tu as oublié ton mot de passe, clique sur « Mot de passe oublié ? ».";
   if(/email not confirmed/i.test(m)) return "Ton adresse e-mail n’est pas encore confirmée. Ouvre l’e-mail reçu (regarde aussi les spams) et clique sur le lien.";
@@ -3710,7 +3890,9 @@ msgErreur=function(err){
 };
 
 /* ---------- Lien d'une page ---------- */
-function lienPage(slug){ return location.origin+"/"+String(USER.code||"").toLowerCase()+"/"+slug; }
+/* Adresse des pages publiques : séparée de l'espace vendeur quand elle est activée dans Cloudflare (PAGES_HOST) */
+function originePages(){ var m=document.querySelector('meta[name="pageo-pages"]'), h=m&&m.getAttribute("content"); return h?location.protocol+"//"+h:location.origin; }
+function lienPage(slug){ return originePages()+"/"+String(USER.code||"").toLowerCase()+"/"+slug; }
 function copierTexte(t){
   function secours(){ var z=document.createElement("textarea"); z.value=t; z.setAttribute("readonly",""); z.style.cssText="position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(z); z.select(); z.setSelectionRange(0,t.length); var ok=false; try{ ok=document.execCommand("copy"); }catch(e){} z.remove(); toast(ok?"Lien copié ✅":t); }
   if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(t).then(function(){ toast("Lien copié ✅"); },secours); else secours();
@@ -3923,7 +4105,7 @@ msgErreur=function(err){
 
 /* ---------- Ce qui compte dans le plan gratuit ---------- */
 function debutMois(){ var m0=new Date(); m0.setDate(1); m0.setHours(0,0,0,0); return m0; }
-function supprimeesDuMois(){ var m0=debutMois(); return PAGES.filter(function(p){ return p.supprimee&&p.publie>=m0; }).length; }
+function supprimeesDuMois(){ var m0=debutMois(); return PAGES.filter(function(p){ return p.supprimee&&p.type!=="boutique"&&p.publie>=m0; }).length; }
 pagesActives=function(){ return PAGES.filter(function(p){ return !p.brouillon&&!p.supprimee; }); };
 function pagesComptees(){ return pagesActives().length+supprimeesDuMois(); }
 peutCreer=function(){ if(etatAbo()!=="gratuit") return true; return pagesComptees()<LIMITE_GRATUIT; };
@@ -4674,7 +4856,7 @@ rendreReglages=function(){ _rregV18.apply(this,arguments); var b=ED.blocs.filter
 if(!REEL&&window.PAGEO_SITE){
   var ecranHS=document.createElement("div"); ecranHS.id="pageo-hors-ligne";
   ecranHS.innerHTML='<div class="hs-boite"><div class="hs-ic">📡</div><h1>Connexion à Pagéo impossible</h1><p>Ton téléphone n’arrive pas à joindre Pagéo pour le moment.</p><ul><li>Vérifie ta connexion Internet (données mobiles ou Wi-Fi).</li><li>Si tu as ouvert le lien depuis WhatsApp, Facebook ou TikTok, ouvre-le plutôt dans <b>Chrome</b> (les ⋮ en haut → « Ouvrir dans Chrome »).</li><li>Mets à jour ton navigateur s’il est ancien.</li></ul><button type="button" id="hs-reessayer">🔄 Réessayer</button><p class="hs-petit">Aucune donnée n’a été perdue.</p></div>';
-  document.body.appendChild(ecranHS); document.documentElement.style.overflow="hidden";
+  document.documentElement.classList.remove("ouvre-mode"); document.body.appendChild(ecranHS); document.documentElement.style.overflow="hidden";
   document.getElementById("hs-reessayer").addEventListener("click",function(){ location.reload(); });
 }
 
@@ -4682,7 +4864,7 @@ if(!REEL&&window.PAGEO_SITE){
 var _msgErrV19=msgErreur;
 msgErreur=function(err){ var m=String(err&&(err.message||err)||""); if(/DELAI_DEPASSE/.test(m)) return "Pagéo ne répond pas. Vérifie ton Internet, puis réessaie."; return _msgErrV19(err); };
 function avecDelai(promesse,ms){ return Promise.race([promesse,new Promise(function(_,non){ setTimeout(function(){ non(new Error("DELAI_DEPASSE")); },ms); })]); }
-if(REEL){ ["connecter","inscrire"].forEach(function(k){ var f=window.Pageo[k]; if(typeof f==="function") window.Pageo[k]=function(){ return avecDelai(f.apply(window.Pageo,arguments),20000); }; }); }
+if(REEL){ ["connecter","inscrire"].forEach(function(k){ var f=window.Pageo[k]; if(typeof f==="function") window.Pageo[k]=function(){ return avecDelai(f.apply(window.Pageo,arguments),45000); }; }); } /* plus long que les 2 essais automatiques (voir demandeFiable) */
 
 /* ---------- 3. Carte « Rejoindre le groupe Pagéo » ---------- */
 var GROUPE_TEXTE="Rejoins le groupe Pagéo : on t’apprend à bien utiliser tes pages, tu poses tes questions et tu découvres les erreurs courantes à éviter.";
@@ -4722,29 +4904,34 @@ var _actT=0; ["pointerdown","keydown","scroll","touchstart"].forEach(function(ev
 
 /* ---------- Après chaque connexion avec le mot de passe ---------- */
 if(REEL){ ["connecter","inscrire"].forEach(function(k){ var f=window.Pageo[k]; if(typeof f!=="function") return;
-  window.Pageo[k]=async function(){ var r=await f.apply(window.Pageo,arguments); lsS(SECU_CLES.mdp,String(maintenant())); lsS(SECU_CLES.actif,String(maintenant())); lsS(SECU_CLES.essais,null); return r; }; }); }
+  window.Pageo[k]=async function(){ var r=await f.apply(window.Pageo,arguments); if(k==="connecter"&&r&&r.user&&lsG("pageo-pin-oublie")===r.user.id) lsS("pageo-pin-oublie","ok:"+r.user.id); /* code oublié + bon mot de passe : il pourra en choisir un nouveau */
+    lsS(SECU_CLES.mdp,String(maintenant())); lsS(SECU_CLES.actif,String(maintenant())); lsS(SECU_CLES.essais,null); return r; }; }); }
 
 /* ---------- Au démarrage : faut-il redemander le mot de passe ? ---------- */
 async function forcerMotDePasse(raison){
   lsS(SECU_CLES.msg,raison||"Pour ta sécurité, entre à nouveau ton mot de passe."); lsS(SECU_CLES.essais,null);
   try{ await window.Pageo.sb.auth.signOut({scope:"local"}); }catch(e){}
+  oublierSession();
   var deja=false; try{ deja=sessionStorage.getItem("pageo-force")==="1"; sessionStorage.setItem("pageo-force","1"); }catch(e){}
   if(deja){ try{ sessionStorage.removeItem("pageo-force"); }catch(e){} location.hash="#connexion"; messageConnexion(); return; } /* pas de boucle de rechargement */
-  location.hash="#connexion"; location.reload();
+  _rechargementSecu=true; location.hash="#connexion"; location.reload();
 }
-function messageConnexion(){ var m=lsG(SECU_CLES.msg); if(!m) return; lsS(SECU_CLES.msg,null); var e=$("c-err"); if(e){ e.textContent="🔒 "+m; } var em=lsG(SECU_CLES.email), ci=$("c-id"); if(em&&ci&&!ci.value) ci.value=em; setTimeout(function(){ var p=$("c-mdp"); if(p) p.focus(); },200); }
+var _rechargementSecu=false; /* le message doit survivre au rechargement */
+function messageConnexion(){ if(_rechargementSecu) return; var m=lsG(SECU_CLES.msg); if(!m) return; lsS(SECU_CLES.msg,null); var e=$("c-err"); if(e){ e.textContent="🔒 "+m; } var em=lsG(SECU_CLES.email), ci=$("c-id"); if(em&&ci&&!ci.value) ci.value=em; setTimeout(function(){ var p=$("c-mdp"); if(p) p.focus(); },200); }
 var _drV20=demarrerReel;
 demarrerReel=async function(){
   if(typeof PUBLIC!=="undefined"&&PUBLIC) return _drV20.apply(this,arguments);
-  var s=null; try{ s=(await window.Pageo.sb.auth.getSession()).data.session; }catch(e){}
+  var lu=await lireSession(), s=lu.session;
+  if(lu.souci&&!/access_token|type=|nouveau-mdp|recuperation|connexion|inscription/.test(location.hash)){ ecranSouci(lu.souci); return; }
   if(s){ var n=maintenant(), dm=+lsG(SECU_CLES.mdp)||0, da=+lsG(SECU_CLES.actif)||0;
     if(!dm){ lsS(SECU_CLES.mdp,String(n)); dm=n; } if(!da) da=n;
     if(n-dm>SECU.mdpJours*864e5) return forcerMotDePasse("Cela fait plus de "+SECU.mdpJours+" jours : pour ta sécurité, entre à nouveau ton mot de passe.");
     if(n-da>SECU.inactJours*864e5) return forcerMotDePasse("Tu n’es pas venu depuis plus de "+SECU.inactJours+" jours : pour ta sécurité, entre à nouveau ton mot de passe."); }
   try{ sessionStorage.removeItem("pageo-force"); }catch(e){}
   var r=await _drV20.apply(this,arguments);
-  if(!s){ s=null; try{ s=(await window.Pageo.sb.auth.getSession()).data.session; }catch(e){} }
-  if(s){ if(USER.email) lsS(SECU_CLES.email,USER.email); verifierCode(true); } else messageConnexion();
+  if($("ecran-souci")) return r; /* le compte n’est pas encore ouvert */
+  if(!s) s=(await lireSession()).session;
+  if(s&&USER.id){ if(USER.email) lsS(SECU_CLES.email,USER.email); verifierCode(true); } else messageConnexion();
   return r;
 };
 window.addEventListener("hashchange",function(){ if(location.hash==="#connexion") setTimeout(messageConnexion,60); });
@@ -4770,7 +4957,7 @@ async function codeComplet(v){
   var c=v._code, mode=v.dataset.mode, err=v.querySelector(".vr-err");
   if(mode==="creer"){ if(codeFaible(c)){ err.textContent="Ce code est trop facile à deviner. Choisis-en un autre."; return razCode(v); } _codeTemp=c; ecranCode("confirmer"); return; }
   if(mode==="confirmer"){ if(c!==_codeTemp){ _codeTemp=""; var n=ecranCode("creer"); n.querySelector(".vr-err").textContent="Les deux codes ne sont pas pareils. Recommence."; return; }
-    lsS(clePin(),await hachePin(c)); _codeTemp=""; fermerVerrou(); toast("Code secret enregistré ✅ Garde-le bien."); return; }
+    lsS(clePin(),await hachePin(c)); _codeTemp=""; lsS("pageo-pin-oublie",null); fermerVerrou(); toast("Code secret enregistré ✅ Garde-le bien."); return; }
   if(await hachePin(c)===lsG(clePin())){ lsS(SECU_CLES.essais,null); fermerVerrou(); return; }
   var e=(+lsG(SECU_CLES.essais)||0)+1; lsS(SECU_CLES.essais,String(e));
   if(e>=3) return forcerMotDePasse("3 codes faux de suite : pour ta sécurité, entre ton mot de passe.");
@@ -4781,7 +4968,7 @@ function toucheCode(k){ var v=$("verrou"); if(!v) return; if(k==="⌫"){ v._code
   v.querySelectorAll(".vr-points i").forEach(function(i,n){ i.classList.toggle("on",n<v._code.length); });
   if(v._code.length===4) setTimeout(function(){ codeComplet(v); },120); }
 document.addEventListener("click",function(e){ var k=e.target.closest&&e.target.closest("[data-vk]"); if(k){ e.preventDefault(); toucheCode(k.dataset.vk==="⌫"?"⌫":+k.dataset.vk); return; }
-  if(e.target.closest&&e.target.closest("#vr-oubli")){ e.preventDefault(); forcerMotDePasse("Entre ton mot de passe, puis choisis un nouveau code."); lsS(clePin(),null); } },true);
+  if(e.target.closest&&e.target.closest("#vr-oubli")){ e.preventDefault(); lsS("pageo-pin-oublie",USER.id||null); forcerMotDePasse("Entre ton mot de passe, puis choisis un nouveau code."); lsS(clePin(),null); } },true);
 document.addEventListener("keydown",function(e){ if(!$("verrou")) return; if(/^\d$/.test(e.key)){ e.preventDefault(); toucheCode(+e.key); } else if(e.key==="Backspace"){ e.preventDefault(); toucheCode("⌫"); } });
 
 /* ---------- Quand faut-il demander le code ? ---------- */
@@ -4849,16 +5036,8 @@ var _cmdV21=commandes;
 commandes=function(){ _cmdV21(); document.querySelectorAll("#tb-cmd tr[data-fiche]").forEach(function(tr){ var c=CONTACTS[+tr.dataset.fiche]; if(!c||!c.canal||c.canal==="formulaire") return; var td=tr.children[0]; if(td&&!td.querySelector(".canal")) td.insertAdjacentHTML("beforeend",'<br><span class="canal">'+(c.canal==="whatsapp"?"💬 Via WhatsApp":"👆 Clic « Réserver »")+'</span>'); }); };
 
 /* ---------- Connexion : on voit tout de suite que ça marche ---------- */
-function ecranOuverture(on){
-  var z=document.getElementById("ouverture");
-  if(!on){ if(z){ z.classList.add("fin"); setTimeout(function(){ z.remove(); },250); } return; }
-  if(z) return;
-  document.body.insertAdjacentHTML("beforeend",'<div id="ouverture" role="status" aria-live="polite"><div class="ouv-b"><div class="ouv-rond"></div><b>Ouverture de ton espace…</b><small>Quelques secondes</small></div></div>');
-  clearTimeout(window._ouvT); window._ouvT=setTimeout(function(){ ecranOuverture(false); },25000);
-}
-window.addEventListener("submit",function(e){ if(e.target&&e.target.id==="f-con"&&REEL){ var c=$("c-id"), m=$("c-mdp"); if(c&&c.value.trim()&&m&&m.value) ecranOuverture(true); } },true);
-(function(){ var err=$("c-err"); if(!err) return; new MutationObserver(function(){ var t=err.textContent||""; if(t&&!/Connexion…/.test(t)) ecranOuverture(false); }).observe(err,{childList:true,characterData:true,subtree:true}); })();
-window.addEventListener("hashchange",function(){ if(location.hash!=="#connexion") setTimeout(function(){ ecranOuverture(false); },200); });
+/* L'écran est déjà dans la page (body.html) : il se montre dès la première seconde, avec le logo */
+function ecranOuverture(on){ document.documentElement.classList.toggle("ouvre-mode",!!on); if(!on) document.querySelectorAll("#ouverture .ouv-lent").forEach(function(x){ x.remove(); }); }
 /* L'écran d'ouverture disparaît dès que l'espace est prêt (sans attendre) */
 var _drV21=demarrerReel;
 demarrerReel=async function(){
@@ -5180,6 +5359,8 @@ chargerTout=async function(){
 var _vcV29=verifierCode, PIN_SYNC=false;
 verifierCode=function(demarrage){
   if(!REEL||(typeof PUBLIC!=="undefined"&&PUBLIC)||!USER.id||$("verrou")) return;
+  /* Code oublié, mot de passe retapé : on choisit un nouveau code (avant : l’ancien code était redemandé sans fin) */
+  if(lsG("pageo-pin-oublie")==="ok:"+USER.id){ ecranCode("creer"); return; }
   if(lsG(clePin())||PIN_SYNC) return _vcV29.apply(this,arguments);
   PIN_SYNC=true; var args=arguments, self=this;
   window.Pageo.sb.from("profils").select("pin_hash").eq("id",USER.id).maybeSingle().then(function(r){
@@ -6214,6 +6395,358 @@ modifierPage=function(p){
   }
   return _modifV52.apply(this,arguments);
 };
+
+/* =====================================================================
+   VERSION 53 — Bouton WhatsApp avec formulaire
+   - Le client remplit un petit formulaire → c'est ENREGISTRÉ dans Pagéo → puis WhatsApp (ou le groupe) s'ouvre.
+   - Le vendeur coche les infos demandées (même seulement le numéro).
+   - Les boutons déjà publiés ne changent pas tout seuls : on active l'option dans leurs réglages.
+   - Les nouveaux blocs prennent le numéro DU VENDEUR (avant : un numéro d'exemple).
+   ===================================================================== */
+DEFS.bouton.ch.splice(2,0,
+  ["form","Avant WhatsApp, demander les infos du client ?","choix:oui=📝 Oui, avec un petit formulaire (conseillé)|non=Non, ouvrir WhatsApp directement"],
+  ["formType","Ce bouton sert à","choix:commande=🛒 Recevoir des commandes|inscrit=👥 Inscrire ou garder un contact"],
+  ["champs","Infos demandées","formcfg"],
+  ["formTitre","Titre du formulaire","texte"],
+  ["produitsTxt","Produits proposés, un par ligne (si « Produit » est affiché)","zone"],
+  ["formBouton","Texte du bouton d’envoi","texte"],
+  ["redirection","Lien du groupe après l’inscription (vide = ton WhatsApp)","texte"],
+  ["merci","Message de remerciement","zone"]);
+var CH_BOUTON_FORM=["formType","champs","formTitre","produitsTxt","formBouton","redirection","merci"];
+/* Le numéro du vendeur, toujours avec l’indicatif de son pays (sinon WhatsApp ne s’ouvre pas) */
+function numeroVendeur(){ var t=String(USER.recep||USER.tel||"").trim(), n=t.replace(/\D/g,""), i=pays(USER.pays)[1], c=i.replace(/\D/g,""); if(!n) return ""; if(/^(\+|00)/.test(t)) return "+"+n.replace(/^00/,""); return n.indexOf(c)===0&&n.length>10?"+"+n:i+" "+n; }
+function reglerBoutonForm(b,type){ var ins=type==="inscrit"; b.c.form="oui"; b.c.formType=ins?"inscrit":"commande"; b.c.champs=b.c.champs||champsSimples();
+  b.c.formTitre=b.c.formTitre||(ins?"Inscris-toi en 10 secondes":"Passe ta commande"); b.c.formBouton=b.c.formBouton||(ins?"✅ Je valide":"✅ Je commande");
+  b.c.merci=b.c.merci||(ins?"C’est noté, merci !":"Merci ! Le vendeur t’appelle très vite pour confirmer ta commande."); b.c.produitsTxt=b.c.produitsTxt||""; b.c.redirection=b.c.redirection||""; }
+if(REEL) ["commande","bouton","entete"].forEach(function(t){ if(DEFS[t]&&DEFS[t].c.numero) DEFS[t].c.numero=""; });
+var _nbV53=nouveauBloc;
+nouveauBloc=function(t){ var b=_nbV53.apply(this,arguments);
+  if(REEL&&b.c&&"numero" in b.c&&!b.c.numero) b.c.numero=numeroVendeur();
+  if(t==="bouton") reglerBoutonForm(b,ED.type==="vente"?"commande":"inscrit");
+  return b; };
+
+var _rbtV53=RENDUS.bouton;
+RENDUS.bouton=function(b,T,bt){ var c=b.c; if((c.action||"whatsapp")!=="whatsapp"||c.form!=="oui") return _rbtV53.apply(this,arguments);
+  return '<div class="cib"><a class="bt" href="#" role="button" data-waform style="'+(bt||("background:"+(b.s.accent||"#22C55E")+";color:#fff"))+'">'+esc(c.texte)+'</a></div>'; };
+
+function ouvrirBoutonForm(bt){ var b=blocDe(bt); if(!b) return; var ap=bt.closest("#apercu"), s=Object.assign({},b.s,{texteBtn:b.s.texteBtn||"#fff"});
+  var form=formCommande({id:b.id+"-wf",t:"bouton",c:{titre:b.c.formTitre||"",champs:b.c.champs||champsSimples(),produitsTxt:b.c.produitsTxt||"",zonesTxt:"",bouton:b.c.formBouton||"✅ Je valide"},s:s});
+  /* Pays non demandé : le client peut quand même choisir l'indicatif devant son numéro (sinon un numéro d'un autre pays serait mal enregistré) */
+  if(!(b.c.champs&&b.c.champs.pays||[0])[0]) form=form.replace(/<input name="indic"[^>]*>/,'<select name="pays" class="wf-indic" aria-label="Indicatif du pays">'+PAYS.map(function(p){ return '<option value="'+p[2]+'"'+(p[2]===PAYS_VISITEUR[2]?" selected":"")+'>'+drapeau(p[2])+" "+p[1]+'</option>'; }).join("")+'</select>');
+  var h='<div class="fen-fond" data-fen><div class="fen-boite" role="dialog" aria-modal="true" style="background:#fff;color:#15112E"><button type="button" class="fen-x" data-fen-fermer aria-label="Fermer">✕</button>'+form+'<p class="wf-note">🔒 Tes infos sont envoyées au vendeur.</p></div></div>';
+  if(ap){ var r=bt.closest("[data-b]"), v=r.querySelector("[data-fen]"); if(v){ v.remove(); return; } r.insertAdjacentHTML("beforeend",h); return; }
+  /* La fenêtre est posée à la racine de la page (le bouton flottant la couperait) ; data-b la relie à son bloc */
+  var pg=bt.closest(".pg")||document.body, z=pg.querySelector(".wf-hote"); if(z) z.remove();
+  z=document.createElement("div"); z.className="pb wf-hote"; z.dataset.b=b.id; z.innerHTML=h; pg.appendChild(z); document.body.style.overflow="hidden";
+  setTimeout(function(){ var i=z.querySelector("input:not([readonly])"); if(i) i.focus(); },150); }
+document.addEventListener("click",function(e){ var w=e.target.closest&&e.target.closest("[data-waform]"); if(!w) return; e.preventDefault(); e.stopPropagation(); ouvrirBoutonForm(w); },true);
+document.addEventListener("submit",function(e){ if(e.target.closest&&e.target.closest("#apercu")){ e.preventDefault(); toast("Sur la vraie page : la personne est enregistrée, puis WhatsApp s’ouvre."); } },true);
+
+/* Éditeur : seulement les réglages utiles à l'action choisie */
+var _rregV53=rendreReglages;
+rendreReglages=function(){ var b=blocSel(); if(b&&b.t==="bouton"&&(b.c.action||"whatsapp")==="whatsapp"){ if(!b.c.form) b.c.form="non"; if(b.c.form==="oui"&&!b.c.champs) reglerBoutonForm(b,b.c.formType||(ED.type==="vente"?"commande":"inscrit")); }
+  _rregV53.apply(this,arguments); if(!b||b.t!=="bouton") return;
+  var R=petit()?$("reglages-mobile"):$("reglages"); if(!R) return; var wa=(b.c.action||"whatsapp")==="whatsapp", f=wa&&b.c.form==="oui", ins=b.c.formType==="inscrit";
+  function voir(k,oui){ var x=k==="champs"?R.querySelector(".cfg-champs"):R.querySelector("#c-"+k), c=x&&x.closest(".champ"); if(c) c.style.display=oui?"":"none"; }
+  voir("form",wa); CH_BOUTON_FORM.forEach(function(k){ voir(k,f&&(k!=="redirection"||ins)&&(k!=="produitsTxt"||!!(b.c.champs&&b.c.champs.produit||[0])[0])); });
+  voir("numero",wa||b.c.action==="appel"); voir("message",wa); voir("lien",b.c.action==="lien"); voir("onglet",b.c.action==="lien"); voir("apres",b.c.action==="formulaire"); };
+document.addEventListener("change",function(e){ var id=e.target&&e.target.id; if(id!=="c-form"&&id!=="c-formType"&&id!=="c-action") return; setTimeout(function(){ var b=blocSel(); if(!b||b.t!=="bouton") return;
+  if(id==="c-form"&&b.c.form==="oui") reglerBoutonForm(b,b.c.formType||(ED.type==="vente"?"commande":"inscrit"));
+  if(id==="c-formType"){ ["formTitre","formBouton","merci"].forEach(function(k){ b.c[k]=""; }); reglerBoutonForm(b,b.c.formType); }
+  rendreApercu(); rendreReglages(); },30); });
+
+/* =====================================================================
+   VERSION 54 — La boutique en ligne
+   - Vendeur : écran « Ma boutique » (produits, photos, stock, livraison par ville, lien à partager).
+   - Client : catégories, recherche, panier à plusieurs articles, commande, suivi.
+   - Les commandes arrivent dans « Commandes », comme celles des pages (relances et notifications comprises).
+   - Prix, livraison et stock : toujours vérifiés par la base (SQL n° 23), jamais par le téléphone du client.
+   ===================================================================== */
+/* Connu partout, mais absent des listes « créer une page » */
+Object.defineProperty(TYPES,"boutique",{value:{nom:"Boutique",court:"Boutique",ic:"🛍️",coul:"#E8F8EE"},enumerable:false});
+
+/* ---------- Outils communs ---------- */
+function bqCouleur(c){ return /^#[0-9a-f]{6}$/i.test(c||"")?c:"#4F2BD9"; }
+function bqTexteSur(c){ var n=parseInt(bqCouleur(c).slice(1),16); return ((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>150?"#15112E":"#FFFFFF"; }
+function bqImage(u){ return /^https:\/\//i.test(u||"")?String(u):""; }
+function bqEntier(t){ var n=String(t==null?"":t).replace(/[^\d]/g,"").slice(0,9); return n===""?null:+n; }
+function bqReglages(contenu){ var b=(contenu&&contenu.boutique)||{}; return {desc:String(b.desc||""),logo:bqImage(b.logo),couleur:bqCouleur(b.couleur),monnaie:String(b.monnaie||"FCFA").slice(0,8),numero:String(b.numero||""),whatsapp:b.whatsapp!=="non",
+  zones:(Array.isArray(b.zones)?b.zones:[]).filter(function(z){ return z&&z.v&&/^\d{1,9}$/.test(z.f); }),autres:/^\d{1,9}$/.test(b.autres)?String(b.autres):"",merci:String(b.merci||"")}; }
+/* Frais pour une ville : un nombre, ou null = « à confirmer avec le vendeur » (même règle que la base) */
+function bqFrais(r,ville){ var v=String(ville||"").trim().toLowerCase(), z=r.zones.filter(function(x){ return String(x.v).trim().toLowerCase()===v; })[0]; return z?+z.f:r.autres!==""?+r.autres:null; }
+function bqPromo(p){ return p.prixBarre>p.prix?Math.round((p.prixBarre-p.prix)/p.prixBarre*100):0; }
+
+/* =====================================================================
+   CÔTÉ VENDEUR
+   ===================================================================== */
+var BQ={produits:null,onglet:"produits",erreur:""};
+function maBoutique(){ return PAGES.filter(function(p){ return p.type==="boutique"&&!p.supprimee; })[0]||null; }
+function bqErreur(e){ var m=String((e&&(e.message||e))||""), c=(e&&e.code)||"";
+  if(c==="PGRST205"||c==="42P01"||/pages_type_check|schema cache|relation .*produits/i.test(m)) return "La boutique n’est pas encore activée. "+(USER.admin?"Exécute le fichier 23-boutique.sql dans Supabase.":"Réessaie un peu plus tard.");
+  if(/pages_une_boutique/.test(m)) return "Tu as déjà une boutique. Recharge la page.";
+  return msgErreur(e); }
+async function bqCharger(){
+  try{ BQ.produits=lignesOuErreurBq(await window.Pageo.sb.from("produits").select("*").eq("proprietaire",USER.id).order("cree_le",{ascending:false})); BQ.erreur=""; }
+  catch(e){ console.warn("Produits non chargés",e); BQ.erreur=bqErreur(e); }
+  if(location.hash==="#boutique") bqRendre();
+}
+function lignesOuErreurBq(r){ if(r.error) throw r.error; return r.data||[]; }
+function ecranBoutique(){ bqRendre(); if(maBoutique()) bqCharger(); }
+
+function bqRendre(){
+  var z=$("bq-zone"), p=maBoutique(); if(!z) return;
+  if(document.documentElement.classList.contains("pages-absentes")){ z.innerHTML='<div class="carte bqv-vide"><p class="aide">Chargement de ta boutique…</p></div>'; return; }
+  if(!p){ z.innerHTML='<div class="carte bqv-depart"><div class="bqv-ic">🛍️</div><h2>Ouvre ta boutique en ligne</h2><p class="aide">Tous tes produits sous un seul lien. Le client met plusieurs articles dans son panier, donne son numéro, et paie à la livraison.</p>'+
+    '<form id="bq-ouvrir"><div class="champ"><label for="bq-nom">Nom de ta boutique</label><input id="bq-nom" maxlength="60" required placeholder="Ex. Awa Beauté"></div><button class="btn btn-grad">Ouvrir ma boutique</button></form><p class="aide">Elle ne compte pas dans tes '+LIMITE_GRATUIT+' pages gratuites.</p></div>'; return; }
+  var lien=lienPage(p.slug), r=bqReglages(p.contenu), ferme=p.brouillon||p.suspendue;
+  z.innerHTML='<div class="carte bqv-tete"><div class="bqv-logo" style="background:'+r.couleur+';color:'+bqTexteSur(r.couleur)+'">'+(r.logo?'<img src="'+esc(r.logo)+'" alt="">':esc(p.titre.slice(0,1).toUpperCase()))+'</div><div class="bqv-nom"><b>'+esc(p.titre)+'</b><span class="puce '+(p.suspendue?"p-er":ferme?"p-al":"p-ok")+'">'+(p.suspendue?"Suspendue":ferme?"Fermée":"En ligne")+'</span><span class="aide bqv-lien">'+esc(lien.replace(/^https?:\/\//,""))+'</span></div>'+
+    '<div class="bqv-actions"><button class="btn btn-pri btn-pe" data-bq-copier="'+esc(lien)+'">Copier le lien</button><a class="btn btn-ver btn-pe" target="_blank" rel="noopener" href="'+esc(waPartage(lien,p.titre))+'">Partager</a>'+(ferme?"":'<a class="btn btn-sec btn-pe" target="_blank" rel="noopener" href="'+esc(lien)+'">Voir</a>')+'</div></div>'+
+    '<div class="onglets bqv-ong">'+[["produits","Produits"+(BQ.produits?" ("+BQ.produits.length+")":"")],["reglages","Réglages et livraison"]].map(function(o){ return '<button data-bq-ong="'+o[0]+'" aria-pressed="'+(o[0]===BQ.onglet)+'">'+o[1]+'</button>'; }).join("")+'</div><div id="bq-corps"></div>';
+  (BQ.onglet==="produits"?bqProduits:bqFormReglages)(p,r);
+}
+function bqProduits(p,r){
+  var z=$("bq-corps"), l=BQ.produits;
+  if(!l){ z.innerHTML=BQ.erreur?'<div class="alerte err">'+esc(BQ.erreur)+'</div><button class="btn btn-sec" data-bq-recharger>🔄 Réessayer</button>':'<p class="aide">Chargement de tes produits…</p>'; return; }
+  var imp=bqAImporter();
+  z.innerHTML=(BQ.erreur?'<div class="alerte err">'+esc(BQ.erreur)+'</div>':'')+'<div class="bqv-barre"><button class="btn btn-grad" data-bq-prod="">+ Ajouter un produit</button>'+(imp.length?'<button class="btn btn-sec" data-bq-import>Reprendre les articles de mes pages ('+imp.length+')</button>':'')+'</div>'+
+    (l.length?'<div class="bqv-liste">'+l.map(function(x){ var im=bqImage((x.images||[])[0]);
+      return '<div class="carte bqv-prod'+(x.actif?"":" cachee")+'"><button class="bqv-ouvrir" data-bq-prod="'+x.id+'"><span class="bqv-ph">'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy">':"🛍️")+'</span><span class="bqv-txt"><b>'+esc(x.nom)+'</b><span>'+prixAff(x.prix,r.monnaie)+'</span><small class="'+(x.stock===0?"bqv-rupt":"")+'">'+(x.stock==null?"Stock non limité":x.stock===0?"Épuisé":x.stock+" en stock")+(x.actif?"":" · caché")+(x.categorie?" · "+esc(x.categorie):"")+'</small></span></button>'+
+        '<button class="btn btn-sec btn-pe" data-bq-copier="'+esc(lienPage(p.slug)+"?produit="+x.id)+'" title="Copier le lien de ce produit" aria-label="Copier le lien de '+esc(x.nom)+'">🔗 Lien</button></div>'; }).join("")+'</div>'
+    :'<div class="carte bqv-vide"><b>Aucun produit pour le moment</b><p class="aide">Ajoute ton premier produit : une photo, un nom et un prix suffisent.</p></div>');
+}
+
+/* ---------- Fiche d'un produit ---------- */
+function bqFicheProduit(x){
+  var n=!x; x=x||{nom:"",prix:"",prix_barre:"",description:"",categorie:"",options:"",images:[],stock:null,actif:true}; BQ.fiche={id:x.id||null,images:(x.images||[]).slice(),stock:x.stock,enCours:0};
+  var cats=[]; (BQ.produits||[]).forEach(function(q){ if(q.categorie&&cats.indexOf(q.categorie)<0) cats.push(q.categorie); }); var v=function(k){ return x[k]==null?"":esc(String(x[k])); };
+  ouvrirModale('<form id="bq-fiche"><h2 style="font-size:20px;margin:0 0 12px">'+(n?"Ajouter un produit":"Modifier le produit")+'</h2><div class="ed-art-ph" id="bq-photos"></div>'+
+    '<div class="champ"><label for="bp-nom">Nom du produit</label><input id="bp-nom" maxlength="120" required value="'+v("nom")+'"></div>'+
+    '<div class="r2"><div class="champ"><label for="bp-prix">Prix</label><input id="bp-prix" inputmode="numeric" required placeholder="5000" value="'+v("prix")+'"></div><div class="champ"><label for="bp-barre">Ancien prix (promo)</label><input id="bp-barre" inputmode="numeric" placeholder="Facultatif" value="'+v("prix_barre")+'"></div></div>'+
+    '<div class="r2"><div class="champ"><label for="bp-stock">Quantité en stock</label><input id="bp-stock" inputmode="numeric" placeholder="Vide = sans limite" value="'+v("stock")+'"></div><div class="champ"><label for="bp-cat">Catégorie</label><input id="bp-cat" maxlength="60" list="bp-cats" placeholder="Ex. Savons" value="'+v("categorie")+'"><datalist id="bp-cats">'+cats.map(function(c){ return '<option value="'+esc(c)+'">'; }).join("")+'</datalist></div></div>'+
+    '<div class="champ"><label for="bp-desc">Description</label><textarea id="bp-desc" maxlength="4000" rows="3">'+v("description")+'</textarea></div>'+
+    '<div class="champ"><label for="bp-opt">Choix pour le client, un par ligne</label><textarea id="bp-opt" maxlength="1000" rows="2" placeholder="Taille : S, M, L&#10;Couleur : Noir, Blanc">'+v("options")+'</textarea></div>'+
+    '<label class="case"><input type="checkbox" id="bp-actif"'+(x.actif?" checked":"")+'> Visible dans la boutique</label><div class="alerte err" id="bp-err" role="alert" hidden></div>'+
+    '<div class="bqv-pied"><button class="btn btn-pri" id="bp-ok">'+(n?"Ajouter":"Enregistrer")+'</button>'+(n?"":'<button type="button" class="btn-lien bqv-sup" data-bq-sup="'+x.id+'">Supprimer</button>')+'</div></form>');
+  bqPhotos();
+}
+function bqPhotos(){ var f=BQ.fiche, z=$("bq-photos"); if(!z) return;
+  z.innerHTML=f.images.map(function(u,i){ return '<span class="ed-ph"><img src="'+esc(bqImage(u))+'" alt="Photo '+(i+1)+'"><button type="button" data-bq-ph-sup="'+i+'" aria-label="Retirer la photo '+(i+1)+'">✕</button></span>'; }).join("")+(f.enCours?'<span class="ed-ph-ajout">Envoi…</span>':f.images.length<8?'<label class="ed-ph-ajout">＋ Photo<input type="file" accept="image/*" multiple id="bq-ph" hidden></label>':'');
+  if($("bp-ok")) $("bp-ok").disabled=!!f.enCours; }
+function bqLireFichier(f){ return new Promise(function(ok,non){ var r=new FileReader(); r.onload=function(){ ok(r.result); }; r.onerror=non; r.readAsDataURL(f); }); }
+async function bqEnvoyer(dataUrl,maxi){ return window.Pageo.televerserDataUrl(await compresser(dataUrl,maxi||1200)); }
+function bqMsg(id,t){ var e=$(id); if(!e) return toast(t); e.textContent=t; e.hidden=!t; if(t) e.scrollIntoView({block:"nearest"}); }
+async function bqSauverProduit(){
+  var f=BQ.fiche, prix=bqEntier($("bp-prix").value), barre=bqEntier($("bp-barre").value), stock=bqEntier($("bp-stock").value), nom=$("bp-nom").value.trim();
+  if(!nom) return bqMsg("bp-err","Écris le nom du produit.");
+  if(!prix) return bqMsg("bp-err","Écris le prix en chiffres. Exemple : 5000");
+  if(barre&&barre<=prix) return bqMsg("bp-err","L’ancien prix doit être plus grand que le prix actuel.");
+  var o={nom:nom,prix:prix,prix_barre:barre||null,description:$("bp-desc").value.trim(),categorie:$("bp-cat").value.trim(),options:$("bp-opt").value.trim(),images:f.images,actif:$("bp-actif").checked};
+  /* Le stock n'est envoyé que si le vendeur l'a changé : une commande arrivée pendant ce temps n'est pas effacée */
+  if(!f.id||stock!==(f.stock==null?null:+f.stock)) o.stock=stock==null?null:Math.min(stock,1000000);
+  $("bp-ok").disabled=true;
+  try{ var t=window.Pageo.sb.from("produits"); lignesOuErreurBq(await (f.id?t.update(o).eq("id",f.id).select("id"):t.insert(o).select("id"))); fermerModale(); toast(f.id?"Produit enregistré ✅":"Produit ajouté ✅"); await bqCharger(); bqImagePartage(); }
+  catch(e){ bqMsg("bp-err",bqErreur(e)); if($("bp-ok")) $("bp-ok").disabled=false; }
+}
+
+/* ---------- Réglages ---------- */
+function bqLigneZone(z){ return '<div class="bqv-z"><input data-z="v" aria-label="Ville" placeholder="Ville" maxlength="80" value="'+esc(z.v||"")+'"><input data-z="f" aria-label="Frais de livraison" inputmode="numeric" placeholder="Frais (0 = gratuit)" value="'+esc(z.f==null?"":String(z.f))+'"><button type="button" class="btn-lien" data-bq-z-sup aria-label="Retirer cette ville">✕</button></div>'; }
+function bqFormReglages(p,r){
+  BQ.logo=r.logo;
+  $("bq-corps").innerHTML='<form id="bq-reg"><div class="carte"><h3>Ma boutique</h3><div class="ed-art-ph" id="bq-logo-z"></div>'+
+    '<div class="champ"><label for="br-nom">Nom</label><input id="br-nom" maxlength="60" required value="'+esc(p.titre)+'"></div><div class="champ"><label for="br-desc">Phrase de présentation</label><input id="br-desc" maxlength="160" placeholder="Ex. Savons et huiles naturels, livrés chez toi" value="'+esc(r.desc)+'"></div>'+
+    '<div class="r2"><div class="champ"><label for="br-coul">Couleur</label><input id="br-coul" type="color" value="'+r.couleur+'"></div><div class="champ"><label for="br-mon">Monnaie</label><input id="br-mon" maxlength="8" value="'+esc(r.monnaie)+'"></div></div>'+
+    '<div class="champ"><label for="br-num">Ton numéro WhatsApp</label><input id="br-num" type="tel" value="'+esc(r.numero)+'"></div><label class="case"><input type="checkbox" id="br-wa"'+(r.whatsapp?" checked":"")+'> Proposer au client d’envoyer aussi sa commande sur WhatsApp</label></div>'+
+    '<div class="carte"><h3>Livraison par ville</h3><p class="aide">Le bon tarif s’ajoute tout seul au total du client.</p><div id="br-zones">'+(r.zones.length?r.zones:[{}]).map(bqLigneZone).join("")+'</div><button type="button" class="btn btn-sec btn-pe" data-bq-z>+ Ajouter une ville</button>'+
+    '<div class="champ" style="margin-top:14px"><label for="br-autres">Tarif des autres villes</label><input id="br-autres" inputmode="numeric" placeholder="Vide = « à confirmer avec le vendeur »" value="'+esc(r.autres)+'"></div></div>'+
+    '<div class="carte"><div class="champ"><label for="br-merci">Message après la commande</label><input id="br-merci" maxlength="200" placeholder="Le vendeur t’appelle très vite pour confirmer." value="'+esc(r.merci)+'"></div>'+(p.suspendue?"":'<label class="case"><input type="checkbox" id="br-ouverte"'+(p.brouillon?"":" checked")+'> Boutique ouverte (visible par les clients)</label>')+'</div>'+
+    '<div class="alerte err" id="br-err" role="alert" hidden></div><button class="btn btn-pri" id="br-ok">Enregistrer</button></form>';
+  bqLogo();
+}
+function bqLogo(){ var z=$("bq-logo-z"); if(z) z.innerHTML=BQ.logo?'<span class="ed-ph"><img src="'+esc(BQ.logo)+'" alt="Logo"><button type="button" data-bq-logo-sup aria-label="Retirer le logo">✕</button></span>':'<label class="ed-ph-ajout">＋ Logo<input type="file" accept="image/*" id="bq-logo-f" hidden></label>'; }
+function bqContenu(p,r,image){ var c=Object.assign({},p.contenu||{}); c.boutique=r; c.partage=Object.assign({},c.partage||{},{titre:"",image:image}); c.badge={masquer:USER.badge===false}; return c; }
+function bqPremiereImage(){ var im=""; (BQ.produits||[]).some(function(x){ return x.actif&&(im=bqImage((x.images||[])[0])); }); return im; }
+/* L'image montrée sur WhatsApp et Facebook : le logo, sinon la photo d'un produit */
+function bqImagePartage(){ var p=maBoutique(); if(!p) return; var r=bqReglages(p.contenu), im=r.logo||bqPremiereImage(); if(im===(((p.contenu||{}).partage||{}).image||"")) return;
+  var c=bqContenu(p,r,im); window.Pageo.sb.from("pages").update({contenu:c}).eq("id",p.id).then(function(x){ if(!x.error) p.contenu=c; }); }
+async function bqSauverReglages(){
+  var p=maBoutique(), nom=$("br-nom").value.trim(), zones=[], vus={}, souci=""; if(!nom) return bqMsg("br-err","Écris le nom de ta boutique.");
+  [].forEach.call(document.querySelectorAll("#br-zones .bqv-z"),function(l){ var v=l.querySelector('[data-z="v"]').value.trim(), f=bqEntier(l.querySelector('[data-z="f"]').value), k=v.toLowerCase(); if(!v&&f==null) return;
+    if(!v||f==null) souci="Pour chaque ville, écris le nom et les frais (0 si c’est gratuit)."; else if(vus[k]) souci="« "+v+" » est écrite deux fois."; else { vus[k]=1; zones.push({v:v,f:String(f)}); } });
+  if(souci) return bqMsg("br-err",souci);
+  var num=$("br-num").value.trim(); if($("br-wa").checked&&num.replace(/\D/g,"").length<8) return bqMsg("br-err","Écris ton numéro WhatsApp avec l’indicatif du pays.");
+  var a=bqEntier($("br-autres").value), r={desc:$("br-desc").value.trim(),logo:BQ.logo||"",couleur:bqCouleur($("br-coul").value),monnaie:$("br-mon").value.trim()||"FCFA",numero:num,whatsapp:$("br-wa").checked?"oui":"non",zones:zones,autres:a==null?"":String(a),merci:$("br-merci").value.trim()};
+  var c=bqContenu(p,r,r.logo||bqPremiereImage()), o={titre:nom,contenu:c}, ouv=$("br-ouverte"); if(ouv) o.statut=ouv.checked?"en_ligne":"brouillon";
+  bqMsg("br-err",""); $("br-ok").disabled=true;
+  try{ lignesOuErreurBq(await window.Pageo.sb.from("pages").update(o).eq("id",p.id).select("id")); p.titre=nom; p.contenu=c; if(ouv) p.brouillon=!ouv.checked; toast("Boutique enregistrée ✅"); bqRendre(); }
+  catch(e){ bqMsg("br-err",bqErreur(e)); $("br-ok").disabled=false; }
+}
+
+/* ---------- Reprendre les articles déjà écrits dans les pages ---------- */
+function bqAImporter(){ var pris={}, l=[]; (BQ.produits||[]).forEach(function(x){ pris[x.nom.trim().toLowerCase()]=1; });
+  PAGES.forEach(function(p){ if(p.supprimee) return; (((p.contenu||{}).blocs)||[]).forEach(function(b){ if(b.t!=="catalogue") return; ((b.c||{}).articles||[]).forEach(function(a){ var n=String((a&&a.nom)||"").trim(), k=n.toLowerCase(); if(!n||pris[k]||/^article \d+$/.test(k)||!prixDe(a.prix)) return; pris[k]=1; l.push(a); }); }); }); return l; }
+async function bqImporter(bt){ var l=bqAImporter(), n=0; bt.disabled=true;
+  try{ for(var i=0;i<l.length;i++){ bt.textContent="Copie… "+(i+1)+" / "+l.length; var a=l[i], im=[], src=photosArticle(a).slice(0,8), pb=prixDe(a.prixBarre), px=prixDe(a.prix);
+      for(var j=0;j<src.length;j++) im.push(/^data:image/.test(src[j])?await bqEnvoyer(src[j]):src[j]);
+      lignesOuErreurBq(await window.Pageo.sb.from("produits").insert({nom:String(a.nom).trim().slice(0,120),prix:px,prix_barre:pb>px?pb:null,description:String(a.desc||"").slice(0,4000),options:String(a.options||"").slice(0,1000),images:im.filter(bqImage)}).select("id")); n++; }
+    toast(n+" produit"+(n>1?"s":"")+" ajouté"+(n>1?"s":"")+" ✅"); }
+  catch(e){ toast((n?n+" ajouté(s), puis : ":"")+bqErreur(e)); }
+  await bqCharger(); bqImagePartage(); }
+
+/* ---------- Actions du vendeur ---------- */
+document.addEventListener("submit",async function(e){ var id=e.target.id; if(["bq-ouvrir","bq-fiche","bq-reg"].indexOf(id)<0) return; e.preventDefault();
+  if(id==="bq-fiche") return bqSauverProduit(); if(id==="bq-reg") return bqSauverReglages();
+  var nom=$("bq-nom").value.trim(), bt=e.target.querySelector("button"); if(!nom) return; bt.disabled=true;
+  var slug="boutique", k=2; while(PAGES.some(function(p){ return p.slug===slug; })) slug="boutique-"+(k++);
+  try{ var r={desc:"",logo:"",couleur:"#4F2BD9",monnaie:"FCFA",numero:numeroVendeur(),whatsapp:numeroVendeur()?"oui":"non",zones:[],autres:"",merci:""};
+    lignesOuErreurBq(await window.Pageo.sb.from("pages").insert({proprietaire:USER.id,titre:nom,type:"boutique",slug:slug,mode:"visuel",contenu:bqContenu({},r,"")}).select("id")); BQ.produits=null; BQ.onglet="produits"; toast("🎉 Ta boutique est ouverte. Ajoute tes produits !"); await chargerTout(); ecranBoutique(); }
+  catch(err){ toast(bqErreur(err)); if(document.body.contains(bt)) bt.disabled=false; } });
+document.addEventListener("click",async function(e){ var t=e.target, b; if(!t.closest) return;
+  if(b=t.closest("[data-bq-copier]")) return copierTexte(b.dataset.bqCopier);
+  if(b=t.closest("[data-bq-ong]")){ BQ.onglet=b.dataset.bqOng; return bqRendre(); }
+  if(t.closest("[data-bq-recharger]")){ BQ.erreur=""; bqRendre(); return bqCharger(); }
+  if(b=t.closest("[data-bq-import]")) return bqImporter(b);
+  if(b=t.closest("[data-bq-prod]")) return bqFicheProduit((BQ.produits||[]).filter(function(x){ return x.id===b.dataset.bqProd; })[0]);
+  if(b=t.closest("[data-bq-ph-sup]")){ BQ.fiche.images.splice(+b.dataset.bqPhSup,1); return bqPhotos(); }
+  if(t.closest("[data-bq-logo-sup]")){ BQ.logo=""; return bqLogo(); }
+  if(t.closest("[data-bq-z]")){ $("br-zones").insertAdjacentHTML("beforeend",bqLigneZone({})); return $("br-zones").lastChild.querySelector("input").focus(); }
+  if(b=t.closest("[data-bq-z-sup]")) return b.parentNode.remove();
+  if(b=t.closest("[data-bq-sup]")){ if(!confirm("Supprimer ce produit ? Les commandes déjà reçues restent.")) return; b.disabled=true;
+    try{ lignesOuErreurBq(await window.Pageo.sb.from("produits").delete().eq("id",b.dataset.bqSup).select("id")); fermerModale(); toast("Produit supprimé"); bqCharger(); }catch(err){ b.disabled=false; bqMsg("bp-err",bqErreur(err)); } return; }
+});
+document.addEventListener("change",async function(e){ var t=e.target, fs=[].slice.call(t.files||[]); if(!fs.length||(t.id!=="bq-ph"&&t.id!=="bq-logo-f")) return;
+  if(t.id==="bq-logo-f"){ var lb=t.parentNode; lb.firstChild.textContent="Envoi…"; try{ BQ.logo=await bqEnvoyer(await bqLireFichier(fs[0]),500); }catch(err){ toast(bqErreur(err)); } return bqLogo(); }
+  var f=BQ.fiche; fs=fs.slice(0,8-f.images.length); f.enCours=1; bqPhotos();
+  for(var i=0;i<fs.length;i++){ try{ f.images.push(await bqEnvoyer(await bqLireFichier(fs[i]))); }catch(err){ bqMsg("bp-err","Une photo n’est pas passée. "+bqErreur(err)); } }
+  f.enCours=0; if(BQ.fiche===f) bqPhotos(); });
+
+/* « Modifier » une boutique ouvre son écran ; elle ne se duplique pas et ne compte pas dans les pages gratuites */
+var _modifV54=modifierPage; modifierPage=function(p){ if(p&&p.type==="boutique"){ BQ.onglet="produits"; location.hash="#boutique"; return; } return _modifV54.apply(this,arguments); };
+var _dtV54=detail; detail=function(i){ var r=_dtV54.apply(this,arguments), b=$("d-dupliquer"); if(b&&PAGES[i]&&PAGES[i].type==="boutique") b.style.display="none"; return r; };
+var _lpV54=listePages; listePages=function(){ var r=_lpV54.apply(this,arguments); [].forEach.call(document.querySelectorAll("#tb-pages [data-dupliquer]"),function(b){ var p=PAGES[+b.dataset.dupliquer]; if(p&&p.type==="boutique") b.remove(); }); return r; };
+var _paV54=pagesActives; pagesActives=function(){ return _paV54.apply(this,arguments).filter(function(p){ return p.type!=="boutique"; }); };
+
+/* Détail d'une commande de la boutique */
+var _fcV54=ficheCommande;
+ficheCommande=function(i){ var r=_fcV54.apply(this,arguments), c=CONTACTS[i], dl=document.querySelector("#modale-c .fiche"); if(!c||!dl||!Array.isArray(c.articles)) return r;
+  dl.insertAdjacentHTML("beforebegin",'<div class="bqv-cmd"><b>N° '+esc(c.reference)+'</b>'+c.articles.map(function(a){ var im=bqImage(a.img); return '<div class="bqv-cl">'+(im?'<img src="'+esc(im)+'" alt="">':'<span>🛍️</span>')+'<div><b>'+esc(a.nom)+'</b>'+(a.o?'<small>'+esc(a.o)+'</small>':'')+'<small>'+(+a.q||1)+' × '+prixAff(a.prix,c.devise)+'</small></div><b>'+prixAff(a.prix*a.q,c.devise)+'</b></div>'; }).join("")+
+    '<div class="bqv-ct"><span>Livraison</span><span>'+(c.livraison==null?"À confirmer":c.livraison?prixAff(c.livraison,c.devise):"Gratuite")+'</span></div><div class="bqv-ct"><b>Total</b><b>'+prixAff(c.montant,c.devise)+'</b></div>'+(c.zone||c.adresse?'<p>📍 '+esc([c.zone,c.adresse].filter(Boolean).join(" · "))+'</p>':'')+(c.message?'<p>💬 '+esc(c.message)+'</p>':'')+'</div>');
+  return r; };
+
+/* =====================================================================
+   CÔTÉ CLIENT
+   ===================================================================== */
+async function afficherBoutique(page,P){
+  var R=bqReglages(page.contenu), L=[], parId={}, panier=[], cat="", q="", vue=null, cleP="pg-panier-"+page.id, cleS="pg-suivi-"+page.id;
+  var v=document.createElement("div"); v.id="v-public"; v.className="bq"; v.style.setProperty("--bq",R.couleur); v.style.setProperty("--bqt",bqTexteSur(R.couleur));
+  v.innerHTML='<header class="bq-tete"><div class="bq-l">'+(R.logo?'<img src="'+esc(R.logo)+'" alt="">':'<span>'+esc(page.titre.slice(0,1).toUpperCase())+'</span>')+'</div><div><h1>'+esc(page.titre)+'</h1>'+(R.desc?'<p>'+esc(R.desc)+'</p>':'')+'</div></header>'+
+    '<div class="bq-outils"><input type="search" id="bq-q" placeholder="Chercher un produit" aria-label="Chercher un produit"><div class="bq-cats" id="bq-cats"></div></div><main id="bq-grille" class="bq-grille"><p class="bq-info">Chargement des produits…</p></main>'+
+    '<p class="bq-bas"><button type="button" data-suivre>📦 Suivre ma commande</button></p>'+badgePageo((page.contenu||{}).badge,false,PUBLIC.code)+(montrerSouci(page)?'<p class="pub-pied"><a href="#" id="pub-signaler">Un souci avec cette page ? Dis-le-nous</a></p>':'')+
+    '<button type="button" class="bq-barre" id="bq-barre" data-panier hidden></button><div class="bq-fond" id="bq-fond" hidden><div class="bq-fen" id="bq-fen" role="dialog" aria-modal="true" aria-label="Boutique" tabindex="-1"></div></div>';
+  document.body.appendChild(v);
+  var fond=$("bq-fond"), fen=$("bq-fen"), prix=function(n){ return prixAff(n,R.monnaie); };
+  if($("pub-signaler")) $("pub-signaler").onclick=function(e){ e.preventDefault(); fenetreSouci(page); };
+
+  /* ----- Produits ----- */
+  async function charger(){
+    for(var i=0;i<3;i++){ try{ var r=await avecDelai(P.sb.rpc("produits_boutique",{p_page:page.id}),12000); if(r.error) throw r.error; L=(r.data||[]).map(function(p){ p.prix=+p.prix; p.prixBarre=+p.prixBarre||0; p.images=(p.images||[]).map(bqImage).filter(Boolean); return p; }); parId={}; L.forEach(function(p){ parId[p.id]=p; }); ajuster(); return true; }catch(e){ console.warn(e); await new Promise(function(z){ setTimeout(z,800*(i+1)); }); } }
+    return false; }
+  function garder(){ try{ localStorage.setItem(cleP,JSON.stringify(panier)); }catch(e){} }
+  function dansPanier(id,sauf){ return panier.reduce(function(n,l){ return n+(l.id===id&&l!==sauf?l.q:0); },0); }
+  function maxi(p,l){ return Math.max(0,Math.min(99,p.reste==null?99:p.reste-dansPanier(p.id,l))); }
+  /* Panier gardé sur le téléphone : on retire ce qui n'existe plus, on baisse ce qui dépasse le stock */
+  function ajuster(){ var bouge=false; panier=panier.filter(function(l){ if(!l||!parId[l.id]||!(l.q>0)){ bouge=true; return false; } return true; }); panier.forEach(function(l){ var m=maxi(parId[l.id],l); if(l.q>m){ l.q=m; bouge=true; } }); panier=panier.filter(function(l){ return l.q>0; }); if(bouge) garder(); return bouge; }
+  function sous(){ return panier.reduce(function(n,l){ return n+parId[l.id].prix*l.q; },0); }
+  function nbArt(){ return panier.reduce(function(n,l){ return n+l.q; },0); }
+  function photo(p){ return p.images[0]?'<img src="'+esc(p.images[0])+'" alt="" loading="lazy">':'<span class="bq-sans">🛍️</span>'; }
+  function lignePrix(p){ return '<span class="bq-prix"><b>'+prix(p.prix)+'</b>'+(bqPromo(p)?'<s>'+prix(p.prixBarre)+'</s>':'')+'</span>'; }
+  function grille(){
+    var cs=[]; L.forEach(function(p){ if(p.cat&&cs.indexOf(p.cat)<0) cs.push(p.cat); });
+    $("bq-cats").innerHTML=cs.length>1?[""].concat(cs).map(function(c){ return '<button type="button" data-cat="'+esc(c)+'" aria-pressed="'+(c===cat)+'">'+esc(c||"Tout")+'</button>'; }).join(""):""; $("bq-q").hidden=L.length<7;
+    var n=function(t){ return String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }, l=L.filter(function(p){ return (!cat||p.cat===cat)&&(!q||n(p.nom+" "+p.cat).indexOf(n(q))>=0); });
+    $("bq-grille").innerHTML=l.length?l.map(function(p){ var pr=bqPromo(p); return '<button type="button" class="bq-carte'+(p.reste===0?" fini":"")+'" data-produit="'+esc(p.id)+'"><span class="bq-ph">'+photo(p)+(p.reste===0?'<em>Épuisé</em>':pr?'<em class="pr">-'+pr+' %</em>':'')+'</span><span class="bq-n">'+esc(p.nom)+'</span>'+lignePrix(p)+'</button>'; }).join(""):'<p class="bq-info">'+(L.length?"Aucun produit trouvé.":"Les produits arrivent bientôt.")+'</p>';
+    barre(); }
+  function barre(){ var n=nbArt(), b=$("bq-barre"); b.hidden=!n; b.innerHTML=n?'<span>Voir mon panier ('+n+')</span><b>'+prix(sous())+'</b>':""; v.classList.toggle("bq-plein",!!n); }
+
+  /* ----- Fenêtres (le bouton « retour » du téléphone les ferme) ----- */
+  function ouvrir(h,nom){ if(!vue) history.pushState({bq:1},""); vue=nom; fen.innerHTML='<button type="button" class="bq-x" data-fermer aria-label="Fermer">✕</button>'+h; fond.hidden=false; document.body.style.overflow="hidden"; fen.scrollTop=0; fen.focus({preventScroll:true}); }
+  function cacher(){ vue=null; fond.hidden=true; fen.innerHTML=""; document.body.style.overflow=""; }
+  function fermer(){ if(!vue) return; cacher(); if(history.state&&history.state.bq) history.back(); }
+  window.addEventListener("popstate",function(){ if(vue) cacher(); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") fermer(); });
+  fond.addEventListener("click",function(e){ if(e.target===fond) fermer(); });
+
+  var F=null;
+  function ficheP(id){ var p=parId[id]; if(!p) return; var os=lignesOptions(p.options), m=maxi(p); F={p:p,os:os,ch:os.map(function(){ return ""; }),q:1};
+    ouvrir((p.images.length?'<div class="bq-gal">'+p.images.map(function(u,i){ return '<img src="'+esc(u)+'" alt="'+esc(p.nom)+(p.images.length>1?", photo "+(i+1):"")+'">'; }).join("")+'</div>':'')+'<h2>'+esc(p.nom)+'</h2>'+lignePrix(p)+(p.reste>0&&p.reste<=5?'<p class="bq-peu">Plus que '+p.reste+' en stock</p>':'')+(p.desc?'<p class="bq-desc">'+esc(p.desc).replace(/\n/g,"<br>")+'</p>':'')+
+      os.map(function(o,k){ return '<div class="bq-opt"><b>'+esc(o[0])+'</b><div>'+o[1].map(function(x){ return '<button type="button" data-choix="'+k+'" aria-pressed="false">'+esc(x)+'</button>'; }).join("")+'</div></div>'; }).join("")+
+      '<p class="bq-err" id="bq-err" role="alert"></p>'+(p.reste===0?'<button class="bq-bt" disabled>Épuisé</button>':m<1?'<button class="bq-bt" type="button" data-panier>Tout le stock est déjà dans ton panier</button>':'<div class="bq-achat"><div class="bq-qte"><button type="button" data-q="-1" aria-label="Moins">−</button><b id="bq-qv">1</b><button type="button" data-q="1" aria-label="Plus">+</button></div><button type="button" class="bq-bt" data-ajouter>Ajouter au panier</button></div>'),"produit"); }
+  function voirPanier(){ if(!panier.length) return ouvrir('<h2>Mon panier</h2><p class="bq-info">Ton panier est vide.</p>',"panier");
+    ouvrir('<h2>Mon panier</h2>'+panier.map(function(l,i){ var p=parId[l.id]; return '<div class="bq-lg"><span class="bq-mi">'+photo(p)+'</span><div><b>'+esc(p.nom)+'</b>'+(l.o?'<small>'+esc(l.o)+'</small>':'')+'<span>'+prix(p.prix*l.q)+'</span></div><div class="bq-qte pt"><button type="button" data-lg="'+i+':-1" aria-label="'+(l.q>1?"Moins":"Retirer")+'">'+(l.q>1?"−":"🗑")+'</button><b>'+l.q+'</b><button type="button" data-lg="'+i+':1" aria-label="Plus"'+(l.q>=maxi(p,l)?" disabled":"")+'>+</button></div></div>'; }).join("")+
+      '<div class="bq-tot"><b>Sous-total</b><b>'+prix(sous())+'</b></div><button type="button" class="bq-bt" data-commander-bq>Commander</button><button type="button" class="bq-lien" data-fermer>Continuer mes achats</button>',"panier"); }
+
+  /* ----- Commande ----- */
+  function caisse(msg){ var ps=PAYS_VISITEUR, s={}; try{ s=JSON.parse(localStorage.getItem("pg-client")||"{}"); }catch(e){} var pz=pays(s.pays||ps[2]);
+    ouvrir('<h2>Ma commande</h2><p class="bq-err" id="bq-err" role="alert">'+esc(msg||"")+'</p><form id="bq-form" novalidate><label>Ton nom<input name="nom" autocomplete="name" maxlength="120" value="'+esc(s.nom||"")+'"></label><label>Pays<select name="pays">'+optionsPays(pz[2])+'</select></label>'+
+      '<label>Ton numéro de téléphone<span class="bq-tel"><i id="bq-ind">'+esc(pz[1])+'</i><input name="tel" type="tel" inputmode="tel" autocomplete="tel-national" value="'+esc(s.tel||"")+'"></span></label>'+
+      (R.zones.length?'<label>Ville de livraison<select name="villeS"><option value="">Choisis ta ville</option>'+R.zones.map(function(z){ return '<option value="'+esc(z.v)+'"'+(s.ville===z.v?" selected":"")+'>'+esc(z.v)+' · '+(+z.f?prix(+z.f):"gratuit")+'</option>'; }).join("")+'<option value="*">Autre ville</option></select></label><label id="bq-av" hidden>Écris ta ville<input name="ville" maxlength="120"></label>':'<label>Ville de livraison<input name="ville" maxlength="120" value="'+esc(s.ville||"")+'"></label>')+
+      '<label>Quartier ou point de repère<input name="adresse" maxlength="200" value="'+esc(s.adresse||"")+'"></label><label>Message (facultatif)<input name="message" maxlength="500"></label><div id="bq-recap"></div><button class="bq-bt" id="bq-valider">Valider ma commande</button><p class="bq-note">Tu paies à la livraison.</p></form>',"caisse"); recap(); }
+  function villeDe(f){ return (f.villeS&&f.villeS.value!=="*"?f.villeS.value:f.ville.value).trim(); }
+  function recap(){ var f=$("bq-form"); if(!f) return; if(f.villeS) $("bq-av").hidden=f.villeS.value!=="*"; var vi=villeDe(f), fr=vi?bqFrais(R,vi):undefined;
+    $("bq-recap").innerHTML='<div class="bq-tot l"><span>Articles ('+nbArt()+')</span><span>'+prix(sous())+'</span></div><div class="bq-tot l"><span>Livraison</span><span>'+(fr===undefined?"Selon ta ville":fr===null?"À confirmer":fr?prix(fr):"Gratuite")+'</span></div><div class="bq-tot"><b>Total'+(fr==null?" sans livraison":"")+'</b><b>'+prix(sous()+(fr||0))+'</b></div>'; }
+  async function valider(f){
+    var pz=pays(f.pays.value), num=f.tel.value.replace(/\D/g,""), ind=pz[1].replace(/\D/g,""), vi=villeDe(f), err=function(t,c){ $("bq-err").textContent=t; if(c) c.focus(); fen.scrollTop=0; };
+    if(num.indexOf("00"+ind)===0) num=num.slice(2+ind.length); else if(num.indexOf(ind)===0&&num.length>=ind.length+8) num=num.slice(ind.length);
+    if(f.nom.value.trim().length<2) return err("Écris ton nom.",f.nom);
+    if(num.length<7||(ind+num).length>15) return err("Vérifie ton numéro : le vendeur t’appelle dessus.",f.tel);
+    if(!vi) return err("Indique ta ville pour la livraison.",f.villeS&&f.villeS.value!=="*"?f.villeS:f.ville);
+    var d={nom:f.nom.value.trim(),telephone:pz[1]+" "+num,pays:pz[2],ville:vi,adresse:f.adresse.value.trim(),message:f.message.value.trim(),attendu:sous()+(bqFrais(R,vi)||0),lignes:panier.map(function(l){ return {id:l.id,q:l.q,o:l.o||""}; })};
+    /* Une clé par commande : si Internet coupe et que le client réessaie, la base reconnaît le même envoi */
+    var emp=JSON.stringify([d.lignes,d.telephone,d.ville,d.nom,d.adresse,d.message]), env=null; try{ env=JSON.parse(localStorage.getItem(cleP+"-envoi")||"null"); }catch(e){} env=env||F2; if(!env||env.e!==emp) env={e:emp,c:uuid()}; F2=env; try{ localStorage.setItem(cleP+"-envoi",JSON.stringify(env)); localStorage.setItem("pg-client",JSON.stringify({nom:d.nom,tel:num,pays:pz[2],ville:vi,adresse:d.adresse})); }catch(e){} d.cle=env.c;
+    var bt=$("bq-valider"); bt.disabled=true; bt.textContent="Envoi de ta commande…"; $("bq-err").textContent=""; P.compter(page.id,"clics");
+    var r=null; for(var i=0;i<2;i++){ try{ r=await avecDelai(P.sb.rpc("commander_boutique",{p_page:page.id,p:d}),20000); }catch(e){ r={error:e}; } if(!r.error||r.error.code&&/^[P0-9]/.test(r.error.code)) break; }
+    if(r.error) return echec(r.error);
+    var lignesTxt=panier.map(function(l){ return "• "+parId[l.id].nom+(l.o?" ("+l.o+")":"")+" × "+l.q; }).join("\n"), ref=r.data.reference, tot=+r.data.total, liv=r.data.livraison;
+    try{ if(window.pageoPixel) window.pageoPixel("Purchase",{montant:tot,devise:R.monnaie,produit:page.titre}); }catch(e){}
+    panier=[]; F2=null; garder(); try{ localStorage.removeItem(cleP+"-envoi"); localStorage.setItem(cleS,JSON.stringify({r:ref,t:d.telephone})); }catch(e){} charger().then(grille); barre();
+    var numV=R.numero.replace(/\D/g,""), wa=R.whatsapp&&numV.length>=8&&!/FBAN|FBAV|FB_IAB|FBIOS|Instagram/i.test(navigator.userAgent||""), txt="Bonjour, je viens de commander sur « "+page.titre+" » (n° "+ref+") :\n"+lignesTxt+"\n• Livraison : "+(liv==null?"à confirmer":prix(+liv))+"\n• Total : "+prix(tot)+"\n• Nom : "+d.nom+"\n• Téléphone : "+d.telephone+"\n• Ville : "+d.ville+(d.adresse?" ("+d.adresse+")":"");
+    ouvrir('<div class="bq-ok"><div>✅</div><h2>Commande enregistrée</h2><p>Numéro <b>'+esc(ref)+'</b><br>Total : <b>'+prix(tot)+'</b>'+(liv==null?" + livraison à confirmer":"")+'</p><p>'+esc(R.merci||"Le vendeur t’appelle très vite pour confirmer.")+'</p>'+(wa?'<a class="bq-bt wa" target="_blank" rel="noopener" href="https://wa.me/'+numV+'?text='+encodeURIComponent(txt)+'">Envoyer aussi sur WhatsApp</a>':'')+'<button type="button" class="bq-lien" data-fermer>Retour à la boutique</button></div>',"ok"); }
+  var F2=null;
+  function uuid(){ if(window.crypto&&crypto.randomUUID) return crypto.randomUUID(); var a=crypto.getRandomValues(new Uint8Array(16)); a[6]=a[6]&15|64; a[8]=a[8]&63|128; return [].map.call(a,function(x){ return (x+256).toString(16).slice(1); }).join("").replace(/(.{8})(.{4})(.{4})(.{4})/,"$1-$2-$3-$4-"); }
+  async function echec(e){ var m=String(e.message||e), s=/STOCK:(\d+):(.*)/.exec(m), t;
+    if(s||/PRODUIT_RETIRE|PRIX_CHANGE/.test(m)){ t=s?(+s[1]?"Il ne reste que "+s[1]+" « "+s[2]+" ». ":"« "+s[2]+" » vient d’être épuisé. ")+"Ton panier est corrigé.":/PRIX/.test(m)?"Un prix ou les frais de livraison viennent de changer. Vérifie le nouveau total.":"Un article n’est plus en vente. Ton panier est corrigé.";
+      try{ var np=await P.pagePublique(PUBLIC.code,PUBLIC.slug); if(np&&np.contenu) R=bqReglages(np.contenu); }catch(x){} await charger(); grille(); if(panier.length) caisse(t); else { voirPanier(); fen.querySelector(".bq-info").textContent=t; } return; }
+    t=/LIMITE_MOIS|PAGE_INTROUVABLE/.test(m)?"Les commandes sont fermées pour le moment. Contacte le vendeur"+(R.numero?" au "+R.numero:"")+".":/TROP_DE_COMMANDES/.test(m)?"Tu as déjà passé plusieurs commandes. Attends quelques minutes.":/NUMERO_INVALIDE/.test(m)?"Vérifie ton numéro de téléphone.":"Internet est faible, ta commande n’est pas confirmée. Touche encore « Valider » : elle ne sera pas comptée deux fois.";
+    var bt=$("bq-valider"); if(bt){ bt.disabled=false; bt.textContent="Valider ma commande"; $("bq-err").textContent=t; fen.scrollTop=0; } }
+
+  /* ----- Suivi ----- */
+  function suivi(){ var s={}; try{ s=JSON.parse(localStorage.getItem(cleS)||"{}"); }catch(e){} ouvrir('<h2>Suivre ma commande</h2><form id="bq-suivi"><label>Numéro de commande<input name="r" required autocapitalize="characters" autocomplete="off" value="'+esc(s.r||"")+'"></label><label>Ton téléphone<input name="t" type="tel" required value="'+esc(s.t||"")+'"></label><button class="bq-bt">Voir</button></form><div id="bq-res" role="status"></div>',"suivi"); }
+  async function chercher(f){ var z=$("bq-res"), r; z.textContent="Recherche…"; try{ r=await avecDelai(P.sb.rpc("suivre_commande",{p_page:page.id,p_reference:f.r.value,p_telephone:f.t.value}),12000); }catch(e){ r={error:e}; } if(!document.body.contains(z)) return;
+    if(r.error){ z.innerHTML='<p class="bq-err">Internet est faible, réessaie.</p>'; return; } var c=r.data; if(!c){ z.innerHTML='<p class="bq-err">Aucune commande avec ce numéro et ce téléphone.</p>'; return; }
+    var e={non_confirmee:["🕐","Commande reçue","Le vendeur va t’appeler pour confirmer."],confirmee:["📦","Commande confirmée","Le vendeur prépare ta livraison."],livree:["✅","Commande livrée","Merci pour ta confiance."],annulee:["✖️","Commande annulée","Contacte le vendeur si c’est une erreur."]}[c.statut]||["","",""];
+    z.innerHTML='<div class="bq-ok"><div>'+e[0]+'</div><h3>'+e[1]+'</h3><p>'+e[2]+'</p><p>'+(c.articles||[]).map(function(a){ return esc(a.nom)+(a.o?" ("+esc(a.o)+")":"")+" × "+(+a.q); }).join("<br>")+'</p><b>'+prixAff(c.total,c.devise)+'</b></div>'; }
+
+  /* ----- Touchers ----- */
+  v.addEventListener("click",function(e){ var t=e.target, b;
+    if(t.closest("[data-fermer]")) return fermer();
+    if(b=t.closest("[data-cat]")){ cat=b.dataset.cat; return grille(); }
+    if(b=t.closest("[data-produit]")) return ficheP(b.dataset.produit);
+    if(t.closest("[data-panier]")) return voirPanier();
+    if(t.closest("[data-suivre]")) return suivi();
+    if(t.closest("[data-commander-bq]")) return caisse();
+    if(t.closest("[data-recommencer]")) return demarrer();
+    if(b=t.closest("[data-choix]")){ F.ch[+b.dataset.choix]=b.textContent; [].forEach.call(b.parentNode.children,function(x){ x.setAttribute("aria-pressed",x===b); }); $("bq-err").textContent=""; return; }
+    if(b=t.closest("[data-q]")){ F.q=Math.max(1,Math.min(maxi(F.p),F.q+(+b.dataset.q))); $("bq-qv").textContent=F.q; return; }
+    if(t.closest("[data-ajouter]")){ var k=F.ch.indexOf(""); if(k>=0){ $("bq-err").textContent="Choisis : "+F.os[k][0]; return; }
+      var o=F.os.map(function(x,i){ return x[0]+" : "+F.ch[i]; }).join(", ").slice(0,80), l=panier.filter(function(x){ return x.id===F.p.id&&x.o===o; })[0]; if(l) l.q+=F.q; else panier.push({id:F.p.id,o:o,q:F.q}); garder(); barre(); return voirPanier(); }
+    if(b=t.closest("[data-lg]")){ var z=b.dataset.lg.split(":"), li=panier[+z[0]]; li.q+=+z[1]; if(li.q<1) panier.splice(+z[0],1); garder(); barre(); return voirPanier(); } });
+  v.addEventListener("submit",function(e){ e.preventDefault(); if(e.target.id==="bq-form") valider(e.target); else if(e.target.id==="bq-suivi") chercher(e.target); });
+  v.addEventListener("change",function(e){ if(e.target.name==="pays") $("bq-ind").textContent=pays(e.target.value)[1]; recap(); });
+  v.addEventListener("input",function(e){ if(e.target.id==="bq-q"){ q=e.target.value.trim(); grille(); } else if(e.target.name==="ville") recap(); });
+
+  async function demarrer(){ $("bq-grille").innerHTML='<p class="bq-info">Chargement des produits…</p>'; if(!await charger()){ $("bq-grille").innerHTML='<div class="bq-info">Internet est faible, les produits ne s’affichent pas.<br><button type="button" class="bq-bt" data-recommencer>Réessayer</button></div>'; return; } grille(); var d=new URLSearchParams(location.search).get("produit"); if(d&&parId[d]) ficheP(d); }
+  try{ var g=JSON.parse(localStorage.getItem(cleP)||"[]"); panier=Array.isArray(g)?g:[]; }catch(e){}
+  demarrer();
+}
 
 /* ================= Démarrage ================= */
 if(typeof PUBLIC!=="undefined"&&PUBLIC&&REEL){ afficherPagePublique(); }
