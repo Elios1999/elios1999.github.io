@@ -1,0 +1,278 @@
+-- =====================================================================
+--  PAGÉO — 25. Suppression de la boutique, belles descriptions, vente de stockage, robot
+--  À exécuter APRÈS le n° 24 et AVANT de mettre les nouveaux fichiers sur GitHub.
+--  On peut le relancer sans danger. Aucune page, commande ou produit existant n'est supprimé.
+-- =====================================================================
+
+-- 1. Descriptions avec tailles, polices et couleurs : plus de place pour la mise en forme
+do $$ declare c text; begin
+  for c in select conname from pg_constraint where conrelid = 'public.produits'::regclass and contype = 'c' and pg_get_constraintdef(oid) ilike '%length(description)%' loop
+    execute format('alter table public.produits drop constraint %I', c); end loop;
+  alter table public.produits add constraint produits_description_longueur check (length(description) <= 20000);
+end $$;
+
+-- 2. Une boutique peut TOUJOURS être supprimée par son vendeur (les autres pages gardent la règle choisie par l'administrateur)
+create or replace function public.supprimer_page(p_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare proprio uuid; genre text;
+begin
+  select proprietaire, type into proprio, genre from public.pages where id = p_id;
+  if proprio is null or auth.uid() is null or (proprio <> auth.uid() and not public.est_admin()) then raise exception 'INTERDIT'; end if;
+  if genre <> 'boutique' and not public.est_admin() and not public.est_premium(proprio)
+     and coalesce((select valeur from public.reglages where cle='suppression_gratuit'),'oui') = 'non' then
+    raise exception 'SUPPRESSION_PREMIUM';
+  end if;
+  update public.pages set statut = 'supprimee', supprime_le = now() where id = p_id;
+end $$;
+revoke execute on function public.supprimer_page(uuid) from public, anon;
+grant execute on function public.supprimer_page(uuid) to authenticated;
+
+-- 3. Place de stockage achetée ou offerte (s'ajoute à la place du plan)
+insert into public.reglages(cle, valeur) values ('packs_stockage','[]') on conflict (cle) do nothing;
+create table if not exists public.stockage_achats (
+  id         bigint generated always as identity primary key,
+  profil_id  uuid not null references public.profils(id) on delete cascade,
+  mo         int  not null check (mo > 0),
+  motif      text not null default '',
+  reference  text unique,
+  expire_le  timestamptz,            -- vide = sans date de fin
+  cree_le    timestamptz not null default now()
+);
+create index if not exists stockage_achats_idx on public.stockage_achats(profil_id);
+alter table public.stockage_achats enable row level security;
+drop policy if exists "achats stockage lecture" on public.stockage_achats;
+create policy "achats stockage lecture" on public.stockage_achats for select using (profil_id = auth.uid());
+revoke all on public.stockage_achats from anon, authenticated;
+grant select on public.stockage_achats to authenticated;
+
+create or replace function public.mon_stockage() returns json
+language sql stable security definer set search_path = public as $$
+  select json_build_object('utilise', coalesce((select sum(taille) from public.fichiers where proprietaire = auth.uid() and (statut = 'pret' or cree_le > now() - interval '1 day')), 0),
+    'maxi', ((case when public.est_premium(auth.uid()) then public.nombre_reglage('stockage_premium_mo', 2000) else public.nombre_reglage('stockage_gratuit_mo', 100) end)
+             + coalesce((select sum(mo) from public.stockage_achats where profil_id = auth.uid() and (expire_le is null or expire_le > now())), 0)) * 1048576,
+    'fichier', public.nombre_reglage('fichier_max_mo', 200) * 1048576,
+    'achats', coalesce((select json_agg(json_build_object('mo', mo, 'motif', motif, 'fin', expire_le) order by cree_le desc) from public.stockage_achats where profil_id = auth.uid() and (expire_le is null or expire_le > now())), '[]'::json));
+$$;
+create or replace function public.admin_offrir_stockage(p_email text, p_go int, p_jours int) returns json
+language plpgsql security definer set search_path = public as $$
+declare u uuid;
+begin
+  if not public.est_admin() then raise exception 'INTERDIT'; end if;
+  select id into u from public.profils where lower(email) = lower(btrim(p_email)) limit 1;
+  if u is null then raise exception 'COMPTE_INTROUVABLE'; end if;
+  if p_go is null or p_go not between 1 and 5000 or coalesce(p_jours,0) not between 0 and 9999 then raise exception 'CHAMPS_INVALIDES'; end if;
+  insert into public.stockage_achats(profil_id, mo, motif, expire_le) values (u, p_go * 1024, 'Offert par Pagéo', now() + make_interval(days => nullif(p_jours, 0)));
+  return json_build_object('go', p_go);
+end $$;
+revoke execute on function public.admin_offrir_stockage(text, int, int) from public, anon;
+grant  execute on function public.admin_offrir_stockage(text, int, int) to authenticated;
+
+-- 4. Robot : le vendeur choisit, fichier par fichier, ce que le robot peut envoyer
+alter table public.fichiers add column if not exists robot boolean not null default false;
+grant update (robot) on public.fichiers to authenticated;
+-- Le texte des pages en ligne du vendeur connecté, sans le code ni les images : c'est ce que le robot lit
+create or replace function public.robot_pages() returns table(id uuid, titre text, type text, slug text, texte text)
+language sql stable security definer set search_path = public as $$
+  select p.id, p.titre, p.type, p.slug, left(btrim(regexp_replace(
+    case when p.mode = 'html' then regexp_replace(regexp_replace(left(coalesce(p.html,''), 400000), '<(script|style)[^>]*?>.*?</\1>', ' ', 'gi'), '<[^>]*>', ' ', 'g')
+         else (select string_agg(regexp_replace(t.v, '<[^>]*>', ' ', 'g'), ' · ') from (
+                 select x #>> '{}' as v from jsonb_path_query(p.contenu, 'strict $.blocs[*].c.** ? (@.type() == "string")', '{}', true) x) t
+                where length(t.v) between 3 and 5000 and t.v !~* '^(data:|https?:|#[0-9a-f]{3,8}$|rgb)') end,
+    '\s+', ' ', 'g')), 2000)
+  from public.pages p where p.proprietaire = auth.uid() and p.statut = 'en_ligne' and p.type <> 'boutique' order by p.publie_le desc limit 20;
+$$;
+revoke execute on function public.robot_pages() from public, anon;
+grant  execute on function public.robot_pages() to authenticated;
+-- Une réponse qui n'a pas pu être donnée est rendue
+create or replace function public.credits_rendre(p_reference text) returns void
+language sql security definer set search_path = public as $$ delete from public.credits_mouvements where reference = p_reference and nombre < 0; $$;
+revoke execute on function public.credits_rendre(text) from public, anon, authenticated;
+grant  execute on function public.credits_rendre(text) to service_role;
+
+-- 5. Chariow : un pack de stockage acheté ajoute de la place (Premium et crédits ne changent pas)
+create or replace function public.traiter_chariow(p_id bigint) returns text
+language plpgsql security definer set search_path = public as $$
+declare p jsonb; s jsonb; v_event text; v_vente text; v_montant int; v_email text; v_tel text; v_nom text;
+        v_uid uuid; v_nb int; v_parrain uuid; v_lien text; v_taux int; v_jours int; k jsonb;
+begin
+  select payload into p from chariow_evenements where id = p_id;
+  s := coalesce(p->'sale', p->'data'->'sale', p->'data', '{}'::jsonb);
+  v_event := coalesce(p->>'event', p->>'type', '');
+  v_vente := coalesce(s->>'id', p->>'sale_id');
+  -- le montant VRAIMENT payé (après code promo), sinon le montant de la vente
+  v_montant := coalesce(
+      nullif(s->'amount_paid'->>'value','')::numeric, nullif(s->>'amount_paid','')::numeric,
+      nullif(s->'paid_amount'->>'value','')::numeric, nullif(s->>'paid_amount','')::numeric,
+      nullif(s->'final_amount'->>'value','')::numeric, nullif(s->>'final_amount','')::numeric,
+      nullif(s->'total'->>'value','')::numeric, nullif(s->>'total','')::numeric,
+      nullif(s->'net_amount'->>'value','')::numeric,
+      nullif(s->'amount'->>'value','')::numeric - coalesce(nullif(s->'discount'->>'value','')::numeric, nullif(s->>'discount_amount','')::numeric, 0),
+      nullif(s->>'amount','')::numeric, 0)::int;
+  if v_montant < 0 then v_montant := 0; end if;
+  v_email := lower(nullif(trim(coalesce(p->'customer'->>'email', s->'customer'->>'email', p->'data'->'customer'->>'email', '')), ''));
+  v_tel   := regexp_replace(coalesce(p->'customer'->>'phone', s->'customer'->>'phone', p->'data'->'customer'->>'phone', ''), '\D', '', 'g');
+  v_nom   := coalesce(p->'customer'->>'name', s->'customer'->>'name');
+  update chariow_evenements set vente = v_vente, email = v_email, telephone = v_tel, nom = v_nom, montant = v_montant where id = p_id;
+
+  if v_event not in ('successful.sale','sale.successful') or v_vente is null then
+    update chariow_evenements set statut = 'ignoré' where id = p_id; return 'ignoré'; end if;
+  if exists (select 1 from paiements where reference = v_vente) then
+    update chariow_evenements set statut = 'déjà traité' where id = p_id; return 'déjà traité'; end if;
+
+  -- 1) même e-mail (le plus sûr)
+  select id into v_uid from profils where lower(email) = v_email limit 1;
+  -- 2) sinon même numéro, mais seulement s'il n'y a QU'UN compte avec ce numéro
+  if v_uid is null and length(v_tel) >= 8 then
+    select count(*) into v_nb from profils
+     where right(regexp_replace(coalesce(telephone,''), '\D', '', 'g'), 8) = right(v_tel, 8)
+        or right(regexp_replace(coalesce(receptionniste,''), '\D', '', 'g'), 8) = right(v_tel, 8);
+    if v_nb = 1 then
+      select id into v_uid from profils
+       where right(regexp_replace(coalesce(telephone,''), '\D', '', 'g'), 8) = right(v_tel, 8)
+          or right(regexp_replace(coalesce(receptionniste,''), '\D', '', 'g'), 8) = right(v_tel, 8) limit 1;
+    end if;
+  end if;
+  if v_uid is null then
+    update chariow_evenements set statut = 'à rattacher' where id = p_id; return 'à rattacher'; end if;
+
+  -- Un pack de crédits du robot : on ajoute les crédits, pas le Premium
+  begin
+    select x into k from reglages r, jsonb_array_elements(r.valeur::jsonb) x
+     where r.cle = 'packs_credits' and length(btrim(coalesce(x->>'produit',''))) >= 4 and (x->>'credits') ~ '^[0-9]{1,7}$'
+       and strpos(lower(coalesce((p->'product')::text,'') || coalesce((s->'product')::text,'') || coalesce((p->'data'->'product')::text,'')), lower(btrim(x->>'produit'))) > 0 limit 1;
+  exception when others then k := null; end;
+  if k is not null then
+    insert into paiements(profil_id, email, montant, commission, reference, source)
+    values (v_uid, coalesce(v_email, (select email from profils where id = v_uid)), v_montant, 0, v_vente, 'chariow');
+    insert into credits_mouvements(profil_id, nombre, motif, reference) values (v_uid, (k->>'credits')::int, 'Achat : ' || left(coalesce(k->>'nom','pack'),60), v_vente);
+    update chariow_evenements set statut = 'crédits ajoutés', profil_id = v_uid where id = p_id;
+    return 'crédits ajoutés';
+  end if;
+
+  -- Un pack de stockage : on ajoute de la place, pas le Premium
+  begin
+    select x into k from reglages r, jsonb_array_elements(r.valeur::jsonb) x
+     where r.cle = 'packs_stockage' and length(btrim(coalesce(x->>'produit',''))) >= 4 and (x->>'go') ~ '^[1-9][0-9]{0,3}$' and coalesce(x->>'jours','') ~ '^[0-9]{0,4}$'
+       and strpos(lower(coalesce((p->'product')::text,'') || coalesce((s->'product')::text,'') || coalesce((p->'data'->'product')::text,'')), lower(btrim(x->>'produit'))) > 0 limit 1;
+  exception when others then k := null; end;
+  if k is not null then
+    insert into paiements(profil_id, email, montant, commission, reference, source)
+    values (v_uid, coalesce(v_email, (select email from profils where id = v_uid)), v_montant, 0, v_vente, 'chariow');
+    insert into stockage_achats(profil_id, mo, motif, reference, expire_le)
+    values (v_uid, (k->>'go')::int * 1024, 'Achat : ' || left(coalesce(nullif(k->>'nom',''),'pack'),60), v_vente, now() + make_interval(days => nullif(nullif(k->>'jours',''),'0')::int));
+    update chariow_evenements set statut = 'stockage ajouté', profil_id = v_uid where id = p_id;
+    return 'stockage ajouté';
+  end if;
+
+  select coalesce(nullif(valeur,'')::int, 30) into v_taux  from reglages where cle = 'commission';
+  select coalesce(nullif(valeur,'')::int, 30) into v_jours from reglages where cle = 'jours_premium';
+  select moi.parrain_id, pa.lien_chariow into v_parrain, v_lien from profils moi left join profils pa on pa.id = moi.parrain_id where moi.id = v_uid;
+
+  perform public.activer_premium(v_uid, coalesce(v_jours, 30));
+  insert into paiements(profil_id, email, montant, parrain_id, commission, reference, source)
+  values (v_uid, coalesce(v_email, (select email from profils where id = v_uid)), v_montant, v_parrain,
+          case when v_parrain is not null and coalesce(v_lien,'') <> '' then round(v_montant * coalesce(v_taux,30) / 100.0)::int else 0 end,
+          v_vente, 'chariow');
+  update chariow_evenements set statut = 'activé', profil_id = v_uid where id = p_id;
+  return 'activé';
+end $$;
+revoke execute on function public.traiter_chariow(bigint) from public, anon, authenticated;
+grant execute on function public.traiter_chariow(bigint) to service_role;
+notify pgrst, 'reload schema';
+
+-- =====================================================================
+--  PAGÉO — 26. Grandes vidéos, qualités de vidéo, vrais noms de domaine, agent relié à WhatsApp
+--  À exécuter APRÈS le n° 25. Peut être exécuté plusieurs fois sans danger.
+--  Supabase → SQL Editor → New query → coller tout → Run.
+--  Aucune page, commande ou boutique existante n'est modifiée.
+-- =====================================================================
+
+-- 1. Un fichier peut faire 2 Go (seulement si l'ancienne limite de 200 Mo n'a jamais été changée)
+insert into public.reglages(cle, valeur) values ('fichier_max_mo','2048') on conflict (cle) do nothing;
+update public.reglages set valeur = '2048' where cle = 'fichier_max_mo' and valeur = '200';
+
+-- 2. Les qualités d'une vidéo (360, 480, 720) sont des fichiers rattachés à la vidéo d'origine
+alter table public.fichiers add column if not exists parent  uuid references public.fichiers(id) on delete cascade;
+alter table public.fichiers add column if not exists qualite int;
+alter table public.fichiers drop constraint if exists fichiers_qualite_check;
+alter table public.fichiers add constraint fichiers_qualite_check check ((parent is null and qualite is null) or (parent is not null and qualite in (360,480,720)));
+create unique index if not exists fichiers_parent_qualite on public.fichiers(parent, qualite) where parent is not null;
+
+-- 3. Noms de domaine : seul le serveur écrit, après vérification chez Cloudflare
+alter table public.domaines add column if not exists page_id uuid references public.pages(id) on delete set null;
+drop policy if exists "domaines proprio" on public.domaines;
+drop policy if exists "domaines lecture" on public.domaines;
+create policy "domaines lecture" on public.domaines for select using (profil_id = auth.uid() or public.est_admin());
+revoke all on public.domaines from anon, authenticated;
+grant select on public.domaines to authenticated;
+-- La page à ouvrir quand un visiteur tape le nom de domaine
+create or replace function public.domaine_page(p_domaine text) returns json
+language sql stable security definer set search_path = public as $$
+  select json_build_object('code', lower(pr.code), 'slug', coalesce(
+      (select p.slug from public.pages p where p.id = d.page_id and p.proprietaire = d.profil_id and p.statut = 'en_ligne'),
+      (select p.slug from public.pages p where p.proprietaire = d.profil_id and p.statut = 'en_ligne' order by (p.type = 'boutique') desc, p.publie_le desc limit 1)))
+  from public.domaines d join public.profils pr on pr.id = d.profil_id
+  where d.domaine = lower(p_domaine) and pr.suspendu = false and (public.est_premium(d.profil_id) or pr.role = 'proprietaire')
+$$;
+revoke all on function public.domaine_page(text) from public;
+grant execute on function public.domaine_page(text) to anon, authenticated, service_role;
+
+-- 4. L'agent relié à WhatsApp. Le jeton de Meta n'est JAMAIS lisible depuis l'application.
+create table if not exists public.whatsapp_comptes (
+  proprietaire uuid primary key references public.profils(id) on delete cascade,
+  phone_id     text not null unique check (phone_id ~ '^[0-9]{6,25}$'),
+  waba_id      text not null default '',
+  jeton        text not null,
+  numero       text not null default '',
+  nom          text not null default '',
+  actif        boolean not null default true,
+  cree_le      timestamptz not null default now()
+);
+alter table public.whatsapp_comptes enable row level security;
+drop policy if exists "wa compte lecture" on public.whatsapp_comptes;
+create policy "wa compte lecture" on public.whatsapp_comptes for select using (proprietaire = auth.uid());
+revoke all on public.whatsapp_comptes from anon, authenticated;
+grant select (proprietaire, phone_id, numero, nom, actif, cree_le) on public.whatsapp_comptes to authenticated;
+
+create table if not exists public.whatsapp_messages (
+  id           bigint generated always as identity primary key,
+  proprietaire uuid not null references public.profils(id) on delete cascade,
+  client       text not null,
+  nom          text not null default '',
+  qui          text not null check (qui in ('client','agent','vendeur')),
+  texte        text not null default '',
+  humain       boolean not null default false,   -- l'agent demande l'aide d'une personne
+  wamid        text unique,                      -- un message de Meta n'est traité qu'une fois
+  cree_le      timestamptz not null default now()
+);
+create index if not exists wa_messages_idx on public.whatsapp_messages(proprietaire, client, id desc);
+alter table public.whatsapp_messages enable row level security;
+drop policy if exists "wa messages lecture" on public.whatsapp_messages;
+create policy "wa messages lecture" on public.whatsapp_messages for select using (proprietaire = auth.uid());
+revoke all on public.whatsapp_messages from anon, authenticated;
+grant select on public.whatsapp_messages to authenticated;
+
+-- Conversations où le vendeur a pris la main : l'agent se tait
+create table if not exists public.whatsapp_pauses (
+  proprietaire uuid not null references public.profils(id) on delete cascade,
+  client       text not null,
+  primary key (proprietaire, client)
+);
+alter table public.whatsapp_pauses enable row level security;
+drop policy if exists "wa pauses proprio" on public.whatsapp_pauses;
+create policy "wa pauses proprio" on public.whatsapp_pauses for all using (proprietaire = auth.uid()) with check (proprietaire = auth.uid());
+revoke all on public.whatsapp_pauses from anon;
+grant select, insert, delete on public.whatsapp_pauses to authenticated;
+
+-- Les pages lues par l'agent, pour le serveur (même contenu que robot_pages, pour un vendeur donné)
+create or replace function public.robot_pages_de(p_profil uuid) returns table(id uuid, titre text, type text, slug text, texte text)
+language plpgsql security definer set search_path = public as $$
+begin
+  perform set_config('request.jwt.claim.sub', p_profil::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', p_profil, 'role', 'authenticated')::text, true);
+  return query select * from public.robot_pages();
+end $$;
+revoke all on function public.robot_pages_de(uuid) from public, anon, authenticated;
+grant execute on function public.robot_pages_de(uuid) to service_role;
+grant all on public.whatsapp_comptes, public.whatsapp_messages, public.whatsapp_pauses, public.domaines to service_role;
+notify pgrst, 'reload schema';
