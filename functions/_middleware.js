@@ -130,11 +130,32 @@ function suite(){if(i>=l.length)return;var s=document.createElement("script"),u=
 s.onerror=function(){s.remove();n++;if(n===3&&!window.PAGEO_LEGER){document.documentElement.className="";document.body.innerHTML='<p style="font:600 17px system-ui;text-align:center;padding:90px 22px">Internet est faible, la page n’est pas complète.<br><br><button onclick="location.reload()" style="font:inherit;padding:13px 22px">Réessayer</button></p>';return}setTimeout(suite,Math.min(1500*n,10000))};document.body.appendChild(s)}
 if(window.PAGEO_LEGER)requestAnimationFrame(function(){setTimeout(suite,0)});else suite();setTimeout(function(){if(!i&&!n&&!document.querySelector('script[src="'+l[0]+'"]'))suite()},1500)}`;
 
+/* ---------- Nom de domaine d'un vendeur ----------
+   www.sa-marque.com s'ouvre sur SA page. Sur cette adresse on ne voit que ses pages : jamais l'espace vendeur ni les pages d'un autre. */
+const DOMAINES = new Map();
+const aNous = (h) => /(^|\.)monpageo\.com$|\.pages\.dev$|^localhost$|\.localhost$|^[\d.]+$|^\[/.test(h);
+async function domaine(h) {
+  const v = DOMAINES.get(h); if (v && Date.now() - v.t < 60000) return v.d;
+  const d = await appel("domaine_page", { p_domaine: h }); if (DOMAINES.size > 500) DOMAINES.clear(); DOMAINES.set(h, { t: Date.now(), d }); return d;
+}
+
 export async function onRequest(ctx) {
-  const { request, next, env } = ctx;
+  const { next, env } = ctx; let request = ctx.request, retouche = "";
   const url = new URL(request.url);
+  let perso = false;
+  if (!aNous(url.hostname)) {
+    perso = true; const s = url.pathname.split("/").filter(Boolean);
+    if (s[0] !== "media" && !(s.length === 1 && /\.(js|css|png|jpe?g|webp|svg|ico|txt|webmanifest)$/i.test(s[0]) && s[0] !== "sw.js")) {
+      const d = await domaine(url.hostname).catch(() => null), non = (t) => new Response(`<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><p style="font:600 18px system-ui;text-align:center;padding:90px 22px">${t}</p>`, { status: 404, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+      if (!d || !d.slug || request.method !== "GET" || s[0] === "api") return non("Cette adresse n’est pas encore prête.");
+      const slug = s.length === 0 ? encodeURIComponent(d.slug) : s.length === 1 ? s[0] : s.length === 2 && decodeURIComponent(s[0]).toLowerCase() === d.code ? s[1] : null;
+      if (!slug) return non("Page introuvable.");
+      const chemin = "/" + encodeURIComponent(d.code) + "/" + slug;
+      if (url.pathname !== chemin) { url.pathname = chemin; retouche = `<script>history.replaceState(null,"",${JSON.stringify(chemin).replace(/</g, "\\u003c")}+location.search+location.hash)</script>`; }
+    }
+  }
   const seg = url.pathname.split("/").filter(Boolean);
-  const hote = hotePages(env), ailleurs = aiguillage(url, seg, hote);
+  const hote = hotePages(env), ailleurs = perso ? null : aiguillage(url, seg, hote);
   if (ailleurs) return new Response(null, { status: 302, headers: { location: ailleurs, "cache-control": "no-store" } });
 
   // Style et programme : leur nom change à chaque version, le téléphone peut donc les garder
@@ -170,7 +191,7 @@ export async function onRequest(ctx) {
     appel("pixels_page", { p_code: code }).catch(() => null),
     appel("numero_page", { p_code: code }).catch(() => null),
   ]);
-  if (!page && !complete) return next();
+  if (!page && !complete) return perso ? new Response("Page introuvable", { status: 404, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } }) : next();
   const badgeTexte = (reglages && reglages.badge_texte) || "";
   const infos = page || { titre: complete.titre, image: "", type: complete.type };
   if (!/^https?:\/\//i.test(infos.image || "") && complete) infos.image = imageDepuisPage(complete); // page introuvable : comportement habituel
@@ -181,7 +202,7 @@ export async function onRequest(ctx) {
   const image = /^https?:\/\//i.test(infos.image || "") ? infos.image : "";
   const lien = url.origin + url.pathname;
 
-  const meta =
+  const meta = retouche +
     `<meta name="description" content="${esc(desc)}">` +
     `<meta property="og:type" content="website">` +
     `<meta property="og:site_name" content="Pagéo">` +
