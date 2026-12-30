@@ -31,9 +31,20 @@ export async function onRequest({ request, env }) {
   try {
     if (request.method === "POST" && action === "debut") {
       const b = await request.json();
+      /* Une qualité de vidéo (360, 480, 720) : rattachée à la vidéo d'origine, même adresse avec « -360 » */
+      let origine = null; const q = +b.qualite;
+      if (b.parent) { origine = await monFichier(request, b.parent); if (!origine || origine.parent || origine.statut !== "pret" || ![360, 480, 720].includes(q) || b.type !== "video/mp4") return rep({ erreur: "INTROUVABLE" }, 404); }
       const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/stockage_reserver`, { method: "POST", headers: vendeur(request), body: JSON.stringify({ p_nom: String(b.nom || ""), p_type: String(b.type || ""), p_taille: Math.floor(+b.taille) || 0, p_categorie: String(b.categorie || "") }) });
       const f = await r.json().catch(() => ({}));
       if (!r.ok) return rep({ erreur: r.status === 401 ? "CONNEXION" : f.message || "BASE" }, r.status === 401 ? 401 : 400);
+      if (origine) {
+        /* une ancienne tentative de la même qualité est remplacée */
+        await fetch(`${SUPABASE_URL}/rest/v1/fichiers?parent=eq.${origine.id}&qualite=eq.${q}`, { method: "DELETE", headers: service(env) });
+        f.cle = origine.cle.replace(/\.[a-z0-9]+$/, "") + "-" + q + ".mp4";
+        const l = await fetch(`${SUPABASE_URL}/rest/v1/fichiers?id=eq.${f.id}`, { method: "PATCH", headers: service(env), body: JSON.stringify({ parent: origine.id, qualite: q, cle: f.cle }) });
+        if (!l.ok) return rep({ erreur: "BASE" }, 502);
+        await env.FICHIERS.delete(f.cle);
+      }
       const m = await env.FICHIERS.createMultipartUpload(f.cle, { httpMetadata: { contentType: TYPES[f.type] || f.type } });
       return rep({ id: f.id, envoi: m.uploadId, part: PART });
     }
@@ -60,7 +71,8 @@ export async function onRequest({ request, env }) {
       return r.ok ? rep({ ok: true, cle: f.cle }) : rep({ erreur: "BASE" }, 502);
     }
     if (request.method === "DELETE") {
-      await env.FICHIERS.delete(f.cle);
+      const l = [f.cle]; if (!f.parent && /^video/.test(f.type)) for (const q of [360, 480, 720]) l.push(f.cle.replace(/\.[a-z0-9]+$/, "") + "-" + q + ".mp4");
+      await env.FICHIERS.delete(l);
       const r = await fetch(`${SUPABASE_URL}/rest/v1/fichiers?id=eq.${f.id}`, { method: "DELETE", headers: service(env) });
       return r.ok ? rep({ ok: true }) : rep({ erreur: "BASE" }, 502);
     }
